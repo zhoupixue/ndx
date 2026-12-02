@@ -1,12 +1,12 @@
-# NDX5S · 纳指数据管线
+# NDX · 纳指数据管线
 
 纳斯达克100 五大指标日报与 QDII 申购额度的数据仓库。GitHub Actions 每日生成报告与数据快照并提交回仓库；查看端直接读仓库文件（`reports/latest.html`、`data/`），不再有独立网站。
 
-> 2026-12-02 起，原 Cloudflare Pages 网站（ndx5s.pages.dev）已下线：Pages 项目与 KV 镜像已删除，工作流中的部署、同步、上线校验步骤已移除，仓库只保留取数、计算、校验与提交。
+> 2026-12-02 起，原 Cloudflare Pages 网站已下线：Pages 项目与 KV 镜像已删除，工作流中的部署、同步、上线校验步骤已移除，仓库只保留取数、计算、校验与提交。
 
 ## 五大指标（保留原口径）
 
-`ndx5s_daily.py` 原文件及全部计算、阈值、数据源顺序保持不变（哈希锁定，不得改动）。任何展示端只读取报告里算好的值，不重新计算金融指标。EPS 每日快照保存在 `data/ndx_fwd_eps.csv`；初始仅一条，原逻辑使用分析师修正趋势。
+`ndx_daily.py` 原文件及全部计算、阈值、数据源顺序保持不变（哈希锁定，不得改动）。任何展示端只读取报告里算好的值，不重新计算金融指标。EPS 每日快照保存在 `data/ndx_fwd_eps.csv`；初始仅一条，原逻辑使用分析师修正趋势。
 
 `scripts/update_daily.py` 检查 NYSE 交易日和收盘时间、调用原脚本、暂存成功结果后更新日报；`scripts/build_site.py` 校验真实数据并生成 `reports/latest.html`（含五模块切换、3M/6M/1Y/3Y 区间、图例曲线开关、触摸/悬停数值、指标规则与系统深色主题）；`web/` 是报告页面的静态界面资源。
 
@@ -45,14 +45,12 @@ python3 -m http.server 8765 --directory dist
 
 ## 审计与文档
 
-- `docs/IMPLEMENTATION_PLAN.md`：开发前检查与实施方案（历史）。
 - `docs/DATA_RIGHTS_AUDIT.md`：再分发条款检查，包含尚未得到数据方许可的限制。
-- `docs/VERIFICATION.md`：早期上线验证记录（历史，含已下线的 invest / ndx5s 网站）。
 - `web/THIRD_PARTY_NOTICES.txt`：Chart.js MIT 许可。
 
 本项目与「有序」项目相互独立，互不修改对方的仓库与云资源。
 
 ## 历史
 
-- 2026-10-11 首次上线（invest-56s.pages.dev），后迁移至 ndx5s.pages.dev；2026-10-13 合并为单页（日报在上、QDII 在下）并做页面精简；2026-10-15 更新安排改为收盘后十五分钟开放取数、QDII 全天每小时检查。
+- 2026-10-11 首次上线（invest-56s.pages.dev），后迁移至独立域名；2026-10-13 合并为单页（日报在上、QDII 在下）并做页面精简；2026-10-15 更新安排改为收盘后十五分钟开放取数、QDII 全天每小时检查。
 - 2026-12-02 网站下线，本仓库转为纯数据管线（见文首说明）。
