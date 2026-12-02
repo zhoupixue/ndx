@@ -1,6 +1,6 @@
 # NDX · 纳指数据管线
 
-纳斯达克100 五大指标日报与 QDII 申购额度的数据仓库。GitHub Actions 每日生成报告与数据快照并提交回仓库；查看端直接读仓库文件（`reports/latest.html`、`data/`），不再有独立网站。
+纳斯达克100 五大指标日报与 QDII 申购额度的数据仓库。GitHub Actions 每日生成报告与数据快照并提交回仓库；查看端直接读仓库文件（`reports/latest.html`、`data/`）。
 
 ## 五大指标（保留原口径）
 
@@ -14,7 +14,7 @@
 
 - `.github/workflows/daily.yml`：星期一至五 UTC 20:17、21:17、22:17（北京时间次日 04:17、05:17、06:17）启动，在 NYSE 交易日且收盘至少十五分钟后才取数；夏令时最早 04:17、冬令时最早 05:17，后续轮次用于补跑。夏令时、冬令时、交易所节假日和提前收盘由交易日历判断。GitHub 调度可能延迟。手动 Run workflow：交易日窗口内取新数据，否则用仓库中的最新真实报告重新构建。每次运行保存 EPS 快照及最新报告；取数、计算或验证失败会显示为 Actions 失败，且不覆盖上一版。
 - `.github/workflows/qdii.yml`：全天每小时第 37 分钟检查 QDII 额度（见下），有变化才提交快照。
-- 仓库不再需要任何 Actions Secret（原 `CLOUDFLARE_API_TOKEN` 已无用途，可在仓库设置中删除）。
+- Actions 不需要任何 Secret；仓库设置里若留有 `CLOUDFLARE_API_TOKEN` 可删除。
 
 ## QDII 额度
 
