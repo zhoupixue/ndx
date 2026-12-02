@@ -68,9 +68,13 @@ def public_data(d, policy):
             price_ok = any(r.get('source') == (p[1] if p else None) and r.get('status') == 'approved' and r.get('evidence') and all(r.get(k) for k in ('public_display','historical','derived')) for r in policy.get('modules',{}).get('价格',[]))
             if not price_ok: rule = None
         directed = policy.get('mode') == 'operator_directed'
-        available = (rule is not None or directed) and d['cards'][i]['v'] != '数据缺失'
+        missing_card = d['cards'][i]['v'] == '数据缺失'
+        available = (rule is not None or directed) and not missing_card
         reason = '数据缺失：取数或计算失败，未使用替代或演示数据' if directed or rule else '数据缺失：公开再分发授权待核实'
-        card = d['cards'][i] if available else dict(t=d['cards'][i]['t'],v='数据缺失',s=[reason,''],st=['待核实' if rule is None and not directed else '数据缺失','mut'])
+        # A card the engine already marked 数据缺失 carries no raw values; keep it
+        # verbatim so a missing module cannot deadlock publication (the long-form
+        # reason still travels in modules[].reason for the UI).
+        card = d['cards'][i] if (available or missing_card) else dict(t=d['cards'][i]['t'],v='数据缺失',s=[reason,''],st=['待核实' if rule is None and not directed else '数据缺失','mut'])
         out['cards'].append(card)
         out['modules'].append(dict(available=available,reason=None if available else reason,observed_at=src[2] if src else None))
         if available:
