@@ -67,7 +67,7 @@ def verify_remote(base_url, output):
         for name in JSON_FILES:
             request = urllib.request.Request(base_url.rstrip('/')+'/'+name, headers={
                 'Accept': 'application/json', 'Accept-Encoding': 'identity',
-                'User-Agent': 'NDX5S-publication-check/1.0', 'Connection': 'close'})
+                'User-Agent': 'NDX-publication-check/1.0', 'Connection': 'close'})
             with urllib.request.urlopen(request, timeout=30) as response:
                 if response.status != 200:
                     raise ValueError(f'{name} HTTP {response.status}，必须返回完整数据')
