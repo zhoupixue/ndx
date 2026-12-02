@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-import ndx5s_daily as engine
+import ndx_daily as engine
 
 
 class RateFreshnessTests(unittest.TestCase):
