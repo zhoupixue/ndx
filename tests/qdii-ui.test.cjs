@@ -1,6 +1,6 @@
 const {JSDOM}=require('jsdom'),fs=require('node:fs'),assert=require('node:assert/strict');
 const data=JSON.parse(fs.readFileSync('dist/qdii.json','utf8'));
-async function boot(fail=false,snapshot=data){const dom=new JSDOM(fs.readFileSync('dist/index.html','utf8'),{url:'https://ndx5s.test/#qdii',runScripts:'outside-only'}),w=dom.window;
+async function boot(fail=false,snapshot=data){const dom=new JSDOM(fs.readFileSync('dist/index.html','utf8'),{url:'https://ndx.test/#qdii',runScripts:'outside-only'}),w=dom.window;
  w.fetch=async url=>({ok:!fail,json:async()=>url==='/qdii.json'?JSON.parse(JSON.stringify(snapshot)):{success:true}});w.console.error=()=>{};w.eval(fs.readFileSync('web/qdii.js','utf8'));await new Promise(r=>setTimeout(r,30));return w;}
 (async()=>{
  const w=await boot(),d=w.document;assert.equal(d.querySelector('#ndx-view').hidden,false);assert.equal(d.querySelector('#qdii-view').hidden,false);
