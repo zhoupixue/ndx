@@ -1,4 +1,4 @@
-name: Validate NDX5S
+name: Validate NDX
 on:
   push:
     branches: [main]

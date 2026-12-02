@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ndx5s-production
+  group: ndx-production
   queue: max
 jobs:
   update:
@@ -26,7 +26,7 @@ jobs:
         id: fetch
         continue-on-error: true
         run: python scripts/update_qdii.py --force
-      - name: Catch up missed NDX5S report
+      - name: Catch up missed NDX report
         id: daily
         continue-on-error: true
         timeout-minutes: 30

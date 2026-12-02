@@ -1,8 +1,8 @@
-name: NDX5S daily close
+name: NDX daily close
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/build_site.py', 'scripts/sync_alert_data.py', 'scripts/update_daily.py']
+    paths: ['web/**', 'scripts/build_site.py', 'scripts/update_daily.py']
   schedule:
     # 北京时间次日 04:17、05:17 提前取数，06:17 兜底补跑。
     - cron: '17 20,21,22 * * 1-5'
@@ -10,7 +10,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: ndx5s-production
+  group: ndx-production
   queue: max
 jobs:
   update:
@@ -51,7 +51,7 @@ jobs:
           git add data/ndx_fwd_eps.csv data/spx_close.json
           git add -f reports/latest.html
           if ! git diff --cached --quiet; then
-            git commit -m 'Update NDX5S after market close'
+            git commit -m 'Update NDX after market close'
             git push
           fi
       - uses: actions/setup-node@v4
