@@ -31,7 +31,7 @@ class PublicationCacheTests(unittest.TestCase):
             check.validate_headers(check.configured_headers(text+'\n/*\n  Cache-Control: public\n', '/data.json'))
 
     def test_build_overwrites_old_json_and_keeps_data_schema(self):
-        import ndx5s_daily as engine
+        import ndx_daily as engine
         with tempfile.TemporaryDirectory() as folder, patch.object(engine, 'chartjs', return_value='// offline test asset'):
             out = Path(folder)/'dist'
             out.mkdir()
@@ -47,7 +47,7 @@ class PublicationCacheTests(unittest.TestCase):
                 check.verify_artifact(out)
 
     def test_failed_build_cannot_replace_previous_artifact(self):
-        import ndx5s_daily as engine
+        import ndx_daily as engine
         with tempfile.TemporaryDirectory() as folder, patch.object(engine, 'chartjs', side_effect=RuntimeError('asset unavailable')):
             out = Path(folder)/'dist'
             out.mkdir()
@@ -74,9 +74,9 @@ class PublicationCacheTests(unittest.TestCase):
                 self.assertNotIn('Cache-control', request.headers)
                 return Response(bodies[request.full_url.rsplit('/', 1)[-1]], check.REQUIRED_HEADERS)
             with patch.object(check.urllib.request, 'urlopen', side_effect=respond) as fetch, patch.object(check.time, 'sleep'):
-                result = check.verify_remote('https://ndx5s.pages.dev', out)
+                result = check.verify_remote('https://ndx.pages.dev', out)
                 self.assertEqual(fetch.call_count, 4)
                 self.assertEqual(result['data.json'][0]['sha256'], result['data.json'][1]['sha256'])
             with patch.object(check.urllib.request, 'urlopen', side_effect=lambda *a, **k:Response(b'{}', check.REQUIRED_HEADERS)):
                 with self.assertRaises(ValueError):
-                    check.verify_remote('https://ndx5s.pages.dev', out)
+                    check.verify_remote('https://ndx.pages.dev', out)
