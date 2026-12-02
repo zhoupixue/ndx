@@ -159,7 +159,7 @@ def eligible(moment=None):
     return True
 
 def fetch_snapshot():
-    req=urllib.request.Request(SOURCE,headers={'User-Agent':'NDX5S-QDII-monitor/1.0 (+https://ndx5s.pages.dev/)','Accept':'text/html'})
+    req=urllib.request.Request(SOURCE,headers={'User-Agent':'NDX-QDII-monitor/1.0 (+https://github.com/zhoupixue/ndx)','Accept':'text/html'})
     with urllib.request.urlopen(req,timeout=45) as res:
         if res.status!=200 or 'text/html' not in res.headers.get('Content-Type',''): raise ValueError('源站响应异常')
         raw=res.read(2_000_001)
