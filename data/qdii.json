@@ -2,11 +2,11 @@
   "schema_version": 1,
   "source": "FEIXIA",
   "source_url": "https://feixia.org/",
-  "fetched_at": "2026-12-02T21:57:41.292019+00:00",
+  "fetched_at": "2026-12-03T21:45:13.142207+00:00",
   "source_update_label": "昨天",
   "source_updated_at": null,
   "source_total_yuan": 130.0,
-  "source_sha256": "4687652c0bb9e337d1695487ee3a9ab3d4c5e28f4958e1977121afe18cbf561a",
+  "source_sha256": "c393d26b7a7dd4ee743be05a9870e4f9bdaa95f60c7b77bd97c7e6762a6650eb",
   "share_count": 43,
   "group_count": 22,
   "counts": {
