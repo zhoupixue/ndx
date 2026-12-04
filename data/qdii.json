@@ -2,16 +2,16 @@
   "schema_version": 1,
   "source": "FEIXIA",
   "source_url": "https://feixia.org/",
-  "fetched_at": "2026-12-03T21:45:13.142207+00:00",
-  "source_update_label": "昨天",
+  "fetched_at": "2026-12-04T11:13:21.839871+00:00",
+  "source_update_label": "12分钟前",
   "source_updated_at": null,
-  "source_total_yuan": 130.0,
-  "source_sha256": "c393d26b7a7dd4ee743be05a9870e4f9bdaa95f60c7b77bd97c7e6762a6650eb",
+  "source_total_yuan": 140.0,
+  "source_sha256": "707f32b0f10b802308b6e45b543a9ac635313c37f65c45f9cd26b346758ddb0e",
   "share_count": 43,
   "group_count": 22,
   "counts": {
-    "limited": 16,
-    "paused": 27
+    "limited": 18,
+    "paused": 25
   },
   "funds": [
     {
@@ -41,6 +41,22 @@
     {
       "code": "008971",
       "name": "大成纳斯达克100ETF联接(QDII)C",
+      "share_class": "C",
+      "status": "limited",
+      "limit_yuan": 5.0,
+      "source_label": "5元"
+    },
+    {
+      "code": "270042",
+      "name": "广发纳斯达克100ETF联接(QDII)A",
+      "share_class": "A",
+      "status": "limited",
+      "limit_yuan": 5.0,
+      "source_label": "5元"
+    },
+    {
+      "code": "006479",
+      "name": "广发纳斯达克100ETF联接(QDII)C",
       "share_class": "C",
       "status": "limited",
       "limit_yuan": 5.0,
@@ -153,22 +169,6 @@
     {
       "code": "006075",
       "name": "博时标普500ETF联接(QDII)C",
-      "share_class": "C",
-      "status": "paused",
-      "limit_yuan": null,
-      "source_label": "暂停申购"
-    },
-    {
-      "code": "270042",
-      "name": "广发纳斯达克100ETF联接(QDII)A",
-      "share_class": "A",
-      "status": "paused",
-      "limit_yuan": null,
-      "source_label": "暂停申购"
-    },
-    {
-      "code": "006479",
-      "name": "广发纳斯达克100ETF联接(QDII)C",
       "share_class": "C",
       "status": "paused",
       "limit_yuan": null,
@@ -622,17 +622,17 @@
           "code": "270042",
           "name": "广发纳斯达克100ETF联接(QDII)A",
           "share_class": "A",
-          "status": "paused",
-          "limit_yuan": null,
-          "source_label": "暂停申购"
+          "status": "limited",
+          "limit_yuan": 5.0,
+          "source_label": "5元"
         },
         {
           "code": "006479",
           "name": "广发纳斯达克100ETF联接(QDII)C",
           "share_class": "C",
-          "status": "paused",
-          "limit_yuan": null,
-          "source_label": "暂停申购"
+          "status": "limited",
+          "limit_yuan": 5.0,
+          "source_label": "5元"
         }
       ]
     },
@@ -860,6 +860,24 @@
     }
   ],
   "changes": [
+    {
+      "code": "006479",
+      "name": "广发纳斯达克100ETF联接(QDII)C",
+      "observed_at": "2026-12-04T11:13:21.839871+00:00",
+      "previous_status": "paused",
+      "previous_limit_yuan": null,
+      "status": "limited",
+      "limit_yuan": 5.0
+    },
+    {
+      "code": "270042",
+      "name": "广发纳斯达克100ETF联接(QDII)A",
+      "observed_at": "2026-12-04T11:13:21.839871+00:00",
+      "previous_status": "paused",
+      "previous_limit_yuan": null,
+      "status": "limited",
+      "limit_yuan": 5.0
+    },
     {
       "code": "008971",
       "name": "大成纳斯达克100ETF联接(QDII)C",
