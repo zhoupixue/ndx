@@ -119,9 +119,19 @@ def treasury_real():
         u = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
              f"daily-treasury-rates.csv/{y}/all?type=daily_treasury_real_yield_curve"
              f"&field_tdr_date_value={y}&page&_format=csv")
-        df = pd.read_csv(io.StringIO(get(u).text))
-        df["Date"] = pd.to_datetime(df["Date"])
-        parts.append(df.set_index("Date")["10 YR"])
+        last_err = None
+        for attempt in range(3):
+            try:
+                df = pd.read_csv(io.StringIO(get(u).text))
+                df["Date"] = pd.to_datetime(df["Date"])
+                parts.append(df.set_index("Date")["10 YR"])
+                last_err = None
+                break
+            except Exception as e:  # 单年取数失败先重试，历史年份缺失可容忍
+                last_err = e
+                time.sleep(2 * (attempt + 1))
+        if last_err is not None and y == y0:
+            raise last_err
     return pd.concat(parts).sort_index().dropna()
 
 
