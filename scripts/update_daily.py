@@ -39,10 +39,18 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--gate-only', action='store_true')
     parser.add_argument('--catch-up', action='store_true')
+    parser.add_argument('--force', action='store_true')
     parser.add_argument('--skip-build', action='store_true')
     a = parser.parse_args()
     now = dt.datetime.now(dt.timezone.utc)
-    if a.catch_up:
+    if a.force:
+        report = ROOT/'reports/latest.html'
+        if not report.exists():
+            print('跳过：--force 需要已发布的 reports/latest.html，但该文件不存在')
+            return
+        day = dt.date.fromisoformat(load_report(report)['date'])
+        print(f'--force：以已发布日期 {day} 重新生成报告')
+    elif a.catch_up:
         report = ROOT/'reports/latest.html'
         published_day = dt.date.fromisoformat(load_report(report)['date']) if report.exists() else None
         day = catch_up_day(now, published_day)
