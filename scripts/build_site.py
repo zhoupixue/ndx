@@ -14,7 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-ORIGINAL_SHA = '5093d95b481bf175e1a867c9a8558e3757f30101bb5a85a06f240da79b1c7101'
+ORIGINAL_SHA = 'b09b8ba176dd977b449a1361460cff76e7de432822e1bf81d0c02907a3a98cee'
 MODULES = [('价格', ['ndx','ma200','dd']), ('宽度', ['br']), ('VIX', ['vix']), ('实际利率', ['ry','ma20','ma60']), ('Forward EPS', ['eps'])]
 
 def load_report(path):
@@ -53,7 +53,26 @@ def validate(d):
     if e and not len(e['dates']) == len(e['ndx']) == len(e['eps']):
         raise ValueError('EPS 序列长度不一致')
 
+def with_current_breadth(d):
+    """Apply the same NDX-only card to the last saved, pre-change report."""
+    if d.get('breadth_method') == 'ndx_only_v1' or not d.get('br'):
+        return d
+    import pandas as pd
+    from ndx_daily import build_overview, card_breadth, missing
+    src = next((s for s in d.get('sources', []) if s[0] == '宽度'), None)
+    pair = {k: pd.Series(d['br'][k], dtype=float) for k in ('n50', 'n200') if k in d['br']}
+    if len(pair) == 2 and src and src[2] == d['date']:
+        dd = pd.Series(d['dd'], dtype=float) if d.get('dd') else None
+        card = card_breadth(pair, dd)
+    else:
+        card = missing('02 宽度', '无当日 NDX 宽度观测')
+    cards = list(d['cards'])
+    cards[1] = card
+    return {**d, 'cards': cards, 'overview': build_overview(cards)}
+
+
 def public_data(d, policy):
+    d = with_current_breadth(d)
     # Build from an explicit allowlist: raw source metadata and errors never go public.
     out = {k:d[k] for k in ('date','dates','demo')}
     out.update(cards=[], modules=[], attributions=[], updated_at=dt.datetime.now(dt.timezone.utc).isoformat(), report_generated_at=d.get('generated_at'))
