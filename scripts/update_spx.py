@@ -15,10 +15,10 @@ def fetch_spx(report_date, output):
         import io,pandas as pd
         df=pd.read_csv(io.StringIO(engine.get('https://cdn.cboe.com/api/global/us_indices/daily_prices/SPX_History.csv').text))
         return pd.Series(pd.to_numeric(df[next(c for c in ('CLOSE','SPX') if c in df.columns)],errors='raise').values,index=pd.to_datetime(df['DATE'])).dropna()
-    for name, fetch in [('Cboe official SPX CSV',cboe_spx),('Yahoo ^GSPC',lambda:engine.yf_hist('^GSPC',period='5y')),('Stooq ^spx',lambda:engine.stooq('^spx'))]:
+    for name, fetch in [('Cboe official SPX CSV',cboe_spx),('Yahoo ^GSPC',lambda:engine.yf_hist('^GSPC',period='max')),('Stooq ^spx',lambda:engine.stooq('^spx'))]:
         try:
             series=fetch().sort_index()
-            series=series[series.index.date <= dt.date.fromisoformat(report_date)].tail(850)
+            series=series[series.index.date <= dt.date.fromisoformat(report_date)].tail(2520)
             if series.empty or str(series.index[-1].date()) != report_date:
                 raise ValueError('SPX 最新日期未覆盖日报日期')
             rows=[{'date':str(date.date()),'close':float(value)} for date,value in series.items()]
