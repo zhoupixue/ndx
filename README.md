@@ -48,3 +48,5 @@ python3 -m http.server 8765 --directory dist
 
 本项目与「有序」项目相互独立，互不修改对方的仓库与云资源。
 
+
+[NDX 回撤分档历史回测](docs/NDX_DRAWDOWN_BACKTEST.md)：样本、统计口径、各年代结果与复跑命令。

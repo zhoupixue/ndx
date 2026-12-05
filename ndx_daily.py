@@ -492,7 +492,7 @@ def card_eps(res, snap, trend, ndx):
                      eps=[round(lvl[o], 2) for o in offs])
     else:
         why = "权重口径变化，同口径快照不足" if basis_changed else "趋势数据不足"
-        return dict(t="05 基本面", v=f"{res['eps']:,.0f}",
+        return dict(t="05 盈利预期", v=f"{res['eps']:,.0f}",
                     s=[f"NDX 估算 Forward EPS（点）· 估算 Forward PE {res['pe']:.1f}", why],
                     st=["暂不判断", "mut"]), None
     if e < 0 < p:
@@ -506,7 +506,7 @@ def card_eps(res, snap, trend, ndx):
     l2 = f"{win}EPS {e:+.1f}% · 同期 NDX {p:+.1f}%"
     if up is not None:
         l2 += f" · 上调占比 {up * 100:.0f}%"
-    return dict(t="05 基本面", v=f"{res['eps']:,.0f}",
+    return dict(t="05 盈利预期", v=f"{res['eps']:,.0f}",
                 s=[f"NDX 估算 Forward EPS（点）· 估算 Forward PE {res['pe']:.1f}", l2], st=st), chart
 
 
@@ -703,7 +703,7 @@ def main():
         cards.append(c)
         D["eps"] = chart
     except Exception as e:  # noqa: BLE001
-        cards.append(missing("05 基本面"))
+        cards.append(missing("05 盈利预期"))
         if res is not None:
             note(f"基本面模块失败（{e}）")
 
