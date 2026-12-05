@@ -18,7 +18,7 @@ def fetch_spx(report_date, output):
     for name, fetch in [('Cboe official SPX CSV',cboe_spx),('Yahoo ^GSPC',lambda:engine.yf_hist('^GSPC',period='max')),('Stooq ^spx',lambda:engine.stooq('^spx'))]:
         try:
             series=fetch().sort_index()
-            series=series[series.index.date <= dt.date.fromisoformat(report_date)].tail(2520)
+            series=series[series.index.date <= dt.date.fromisoformat(report_date)]
             if series.empty or str(series.index[-1].date()) != report_date:
                 raise ValueError('SPX 最新日期未覆盖日报日期')
             rows=[{'date':str(date.date()),'close':float(value)} for date,value in series.items()]
