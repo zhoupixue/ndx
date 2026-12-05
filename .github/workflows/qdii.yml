@@ -43,6 +43,7 @@ jobs:
           git add data/qdii.json data/qdii_status.json
           if [ '${{ steps.daily.outcome }}' = 'success' ]; then
             git add data/ndx_fwd_eps.csv data/spx_close.json
+            if [ -f data/ndx_fwd_eps_audit.jsonl ]; then git add data/ndx_fwd_eps_audit.jsonl; fi
             git add -f reports/latest.html
           fi
           if ! git diff --cached --quiet; then

@@ -311,15 +311,67 @@ def eps_trend_levels(df, w):
     return lvl, float((a[0] > a[30]).mean()), len(rows)
 
 
-def update_snapshots(path, date, ndx, res):
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+EPS_DAILY = "ndx_fwd_eps.csv"
+EPS_AUDIT = "ndx_fwd_eps_audit.jsonl"
+
+
+def update_snapshots(path, date, ndx, res, *, fetched_at=None):
+    """One canonical row per session, and an append-only log of actual captures."""
+    import csv
+    from pathlib import Path
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    audit = path.with_name(EPS_AUDIT)
     cols = ["date", "ndx", "fwd_eps", "fwd_pe", "coverage", "weight_src"]
-    old = pd.read_csv(path, parse_dates=["date"]) if os.path.exists(path) else pd.DataFrame(columns=cols)
-    old = old[old["date"] != pd.Timestamp(date)]
-    new = pd.DataFrame([[pd.Timestamp(date), ndx, res["eps"], res["pe"], res["cov"], res["wsrc"]]], columns=cols)
-    df = pd.concat([old, new], ignore_index=True).sort_values("date")
-    df.to_csv(path, index=False)
-    return df
+    day = pd.Timestamp(date).normalize()
+    old = pd.read_csv(path, parse_dates=["date"]) if path.exists() else pd.DataFrame(columns=cols)
+    if old["date"].duplicated().any() or (not old.empty and day < old["date"].max()):
+        raise ValueError("不向历史 EPS 快照回填今天的分析师数据")
+    same = old[old["date"] == day]
+    current = {
+        "date": str(day.date()), "ndx": float(ndx), "fwd_eps": float(res["eps"]),
+        "fwd_pe": float(res["pe"]), "coverage": float(res["cov"]), "weight_src": res["wsrc"],
+    }
+    finished = fetched_at or dt.datetime.now(dt.timezone.utc)
+    if finished.tzinfo is None:
+        raise ValueError("EPS 取数时间需要时区")
+    event = {**current, "fetched_at": finished.astimezone(dt.timezone.utc).isoformat(),
+             "effective_count": int(res["n"]), "kind": "first" if same.empty else "rerun"}
+    if same.empty:
+        with path.open("a", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=cols, lineterminator="\n")
+            if not f.tell():
+                writer.writeheader()
+            writer.writerow(current)
+        old = pd.read_csv(path, parse_dates=["date"])
+        canonical_event = event
+    else:
+        # An old CSV row does not tell us when it was captured. Do not assign today's time to it.
+        canonical_event = None
+        if audit.exists():
+            with audit.open(encoding="utf-8") as f:
+                canonical_event = next((e for line in f if (e := json.loads(line))["date"] == current["date"]
+                                        and e["kind"] == "first"), None)
+    with audit.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(event, ensure_ascii=False, allow_nan=False) + "\n")
+
+    row = old.iloc[-1]
+    canonical = dict(eps=float(row.fwd_eps), pe=float(row.fwd_pe), cov=float(row.coverage),
+                     wsrc=row.weight_src, n=canonical_event["effective_count"] if canonical_event else None)
+    provenance = dict(date=current["date"], weight_source=canonical["wsrc"],
+                      coverage=canonical["cov"], effective_count=canonical["n"],
+                      fetched_at=canonical_event["fetched_at"] if canonical_event else None,
+                      rerun_archived=not same.empty)
+    return old, canonical, provenance
+
+
+def same_weight_regime(snap):
+    if snap is None or snap.empty:
+        return snap, False
+    # Only the latest contiguous block is comparable, even after the old source returns.
+    last_source = snap.iloc[-1]["weight_src"]
+    breaks = np.flatnonzero(snap["weight_src"].to_numpy() != last_source)
+    return (snap.iloc[breaks[-1] + 1:], True) if len(breaks) else (snap, False)
 
 
 # ---------------------------------------------------------------- 演示数据
@@ -416,6 +468,7 @@ def card_ry(ry):
 
 
 def card_eps(res, snap, trend, ndx):
+    snap, basis_changed = same_weight_regime(snap)
     last_d = ndx.index[-1]
     up = None
     if snap is not None and len(snap) >= 20:
@@ -428,7 +481,7 @@ def card_eps(res, snap, trend, ndx):
         chart = dict(mode="快照", dates=[d.strftime("%Y-%m-%d") for d in snap["date"]],
                      ndx=[round(float(x / snap["ndx"].iloc[0] * 100), 2) for x in snap["ndx"]],
                      eps=[round(float(x / snap["fwd_eps"].iloc[0] * 100), 2) for x in snap["fwd_eps"]])
-    elif trend:
+    elif trend and not basis_changed:
         lvl, up, _ = trend
         offs = (90, 60, 30, 7, 0)
         dates = [last_d - pd.Timedelta(days=o) for o in offs]
@@ -438,7 +491,10 @@ def card_eps(res, snap, trend, ndx):
                      ndx=[round(x / nd[0] * 100, 2) for x in nd],
                      eps=[round(lvl[o], 2) for o in offs])
     else:
-        return missing("05 基本面", "趋势数据不足"), None
+        why = "权重口径变化，同口径快照不足" if basis_changed else "趋势数据不足"
+        return dict(t="05 基本面", v=f"{res['eps']:,.0f}",
+                    s=[f"NDX 估算 Forward EPS（点）· 估算 Forward PE {res['pe']:.1f}", why],
+                    st=["暂不判断", "mut"]), None
     if e < 0 < p:
         st = ["盈利不支撑", "bad"]
     elif e < 0:
@@ -446,12 +502,12 @@ def card_eps(res, snap, trend, ndx):
     elif p > e + 3:
         st = ["估值扩张", "warn"]
     else:
-        st = ["盈利支撑", "ok"]
+        st = ["样本内估算 EPS 上升", "ok"] if e > 0 else ["样本内估算 EPS 持平", "mut"]
     l2 = f"{win}EPS {e:+.1f}% · 同期 NDX {p:+.1f}%"
     if up is not None:
         l2 += f" · 上调占比 {up * 100:.0f}%"
     return dict(t="05 基本面", v=f"{res['eps']:,.0f}",
-                s=[f"NDX Forward EPS（点）· Fwd PE {res['pe']:.1f}", l2], st=st), chart
+                s=[f"NDX 估算 Forward EPS（点）· 估算 Forward PE {res['pe']:.1f}", l2], st=st), chart
 
 
 # ---------------------------------------------------------------- 报告生成
@@ -530,7 +586,7 @@ def main():
             pass
 
     br = res = trend = None
-    snap = None
+    snap = eps_provenance = None
     if a.demo:
         ndx, vix, ry, br, res, trend = demo_data()
         for k in ("价格", "VIX", "实际利率", "宽度", "Forward EPS"):
@@ -576,16 +632,22 @@ def main():
                     note(f"Forward EPS：Slickcharts 权重失败，改用市值近似（{type(e).__name__}）")
                     wts = None
                 res, edf, w = ndx_eps(nd, wts, float(ndx.iloc[-1]))
+                captured_at = dt.datetime.now(dt.timezone.utc)
                 trend = eps_trend_levels(edf, w)
-                SOURCES["Forward EPS"] = [f"Yahoo 成分股 forwardEps 调和加权（{res['wsrc']}）",
-                                          str(ndx.index[-1].date())]
-                NOTES.append(f"Forward EPS 覆盖率 {res['cov'] * 100:.0f}%（{res['n']} 只有效）")
             except Exception as e:  # noqa: BLE001
                 note(f"Forward EPS 计算失败（{type(e).__name__}: {str(e)[:80]}）")
 
     date = ndx.index[-1]
     if res is not None and not a.demo:
-        snap = update_snapshots(os.path.join(a.data, "ndx_fwd_eps.csv"), date, float(ndx.iloc[-1]), res)
+        snap, res, eps_provenance = update_snapshots(os.path.join(a.data, EPS_DAILY), date,
+                                                       float(ndx.iloc[-1]), res, fetched_at=captured_at)
+        SOURCES["Forward EPS"] = [f"Yahoo 成分股 forwardEps 调和加权（{res['wsrc']}）", str(date.date())]
+        count = f"（{res['n']} 只有效）" if res["n"] is not None else ""
+        NOTES.append(f"Forward EPS 覆盖率 {res['cov'] * 100:.1f}%{count}")
+        if eps_provenance["rerun_archived"]:
+            # New estimates must not be mixed with the displayed original capture.
+            trend = None
+            NOTES.append("Forward EPS 同日重跑已另存，日报保留首次快照")
     elif res is not None:
         snap = None
 
@@ -649,6 +711,8 @@ def main():
              cards=cards, overview=build_overview(cards), breadth_method="ndx_only_v1",
              sources=[[k] + v for k, v in SOURCES.items()], notes=NOTES)
 
+    if eps_provenance is not None:
+        D["eps_provenance"] = eps_provenance
     html = render_report(D)
     os.makedirs(a.out, exist_ok=True)
     p1 = os.path.join(a.out, f"investment_daily_{date.date()}.html")
@@ -732,6 +796,11 @@ D.cards.forEach((c,i)=>{
     const stamp=document.createElement('div');stamp.className='sub';
     stamp.textContent=src[1]+' · '+(i===4?'报告归属 ':'观测 ')+src[2]+(i!==4&&src[2]<D.date?'（早于本期）':'');
     el.appendChild(stamp);
+  }
+  if(i===4&&D.eps_provenance&&c.v!=='数据缺失'){
+    const p=D.eps_provenance, audit=document.createElement('div');audit.className='sub';
+    audit.textContent='权重覆盖 '+(p.coverage*100).toFixed(1)+'% · '+(p.fetched_at?'取数 '+p.fetched_at.replace('T',' ').slice(0,16)+' UTC':'原快照取数时间未知');
+    el.appendChild(audit);
   }
   const go=()=>{cur=i;[...cw.children].forEach((x,j)=>x.classList.toggle('on',j===i));buildChips();render()};
   el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};cw.appendChild(el);
