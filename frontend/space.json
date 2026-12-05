@@ -1,0 +1,20 @@
+{
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [
+    {
+      "action": "refreshDashboard",
+      "id": "ndx-dashboard-daily-refresh",
+      "purpose": "每天早上从 GitHub 仓库 zhoupixue/ndx 同步最新 NDX 日报与 SPX 序列，并直读飞侠源站 feixia.org 更新 QDII 额度，写入缓存快照",
+      "schedule": "daily morning (07:30 window, Asia/Shanghai)"
+    }
+  ],
+  "name": "NDX看板",
+  "platformVersion": 31,
+  "runtime": "typescript",
+  "slug": "ndxtou-zi-kan-ban",
+  "targets": [
+    "mobile",
+    "desktop",
+    "widget"
+  ]
+}

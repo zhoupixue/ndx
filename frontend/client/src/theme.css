@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+:root {
+  color-scheme: light dark;
+  /* Palette carried over from the original NDX site. */
+  --bg: #ffffff;
+  --surface: #faf9f6;
+  --surface-alt: #f6f5f1;
+  --text: #1f1f1d;
+  --dim: #5f5e5a;
+  --muted: #898781;
+  --border: #e1e0d9;
+  --accent: #2a78d6;
+  --accent-bg: #e8f1fc;
+  /* Unified card spec for every block on the page (overview, indicator
+     cards, chart container, QDII groups, footer): surface bg, 1px --border,
+     --radius corners, 20px padding, and this one shadow. */
+  /* Top overview card: accent-tinted gradient so it stands apart from the
+     five plain indicator cards below (mirrors the 515450 board's titled
+     header card treatment). */
+  --overview-bg: linear-gradient(135deg, #dcebfc 0%, var(--surface-alt) 70%);
+  --ok: #1baf7a;
+  --warn: #e0a02e;
+  --bad: #e34948;
+  --radius: 20px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161615;
+    --surface: #1f1f1d;
+    --surface-alt: #1f1f1d;
+    --text: #ecebe6;
+    --dim: #a8a69f;
+    --muted: #898781;
+    --border: #33332f;
+    --accent: #3987e5;
+    --accent-bg: #1b2a3d;
+    --overview-bg: linear-gradient(135deg, #274a75 0%, var(--surface-alt) 70%);
+    --ok: #1baf7a;
+    --warn: #e0a02e;
+    --bad: #e34948;
+  }
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
+
+/* Chart area cross-fades when the selected indicator changes, so switching
+   cards reads as a smooth swap instead of a jump. */
+@keyframes chart-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.chart-in {
+  animation: chart-in 0.25s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-in {
+    animation: none;
+  }
+}
