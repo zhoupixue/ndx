@@ -11,7 +11,7 @@ import ndx_daily as engine
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from build_site import next_report_due
+from ndx_daily import next_report_due
 import update_daily
 
 
