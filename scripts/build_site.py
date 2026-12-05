@@ -14,7 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-ORIGINAL_SHA = 'b09b8ba176dd977b449a1361460cff76e7de432822e1bf81d0c02907a3a98cee'
+ORIGINAL_SHA = 'ba7eb175aa3516608d45f64bc9a541bcb3f21c4b0115389b672fbddc2f1bc015'
 MODULES = [('价格', ['ndx','ma200','dd']), ('宽度', ['br']), ('VIX', ['vix']), ('实际利率', ['ry','ma20','ma60']), ('Forward EPS', ['eps'])]
 
 def load_report(path):
@@ -71,11 +71,23 @@ def with_current_breadth(d):
     return {**d, 'cards': cards, 'overview': build_overview(cards)}
 
 
+def next_report_due(report_date):
+    """A frozen artifact can detect its first missed close without a new deployment."""
+    import pandas_market_calendars as mcal
+    day = dt.date.fromisoformat(report_date)
+    schedule = mcal.get_calendar('NYSE').schedule(
+        start_date=day + dt.timedelta(days=1), end_date=day + dt.timedelta(days=14))
+    if schedule.empty:
+        return None
+    due = schedule.iloc[0]['market_close'].to_pydatetime() + dt.timedelta(minutes=15)
+    return due.isoformat()
+
+
 def public_data(d, policy):
     d = with_current_breadth(d)
     # Build from an explicit allowlist: raw source metadata and errors never go public.
     out = {k:d[k] for k in ('date','dates','demo')}
-    out.update(cards=[], modules=[], attributions=[], updated_at=dt.datetime.now(dt.timezone.utc).isoformat(), report_generated_at=d.get('generated_at'))
+    out.update(cards=[], modules=[], attributions=[], updated_at=dt.datetime.now(dt.timezone.utc).isoformat(), report_generated_at=d.get('generated_at'), next_report_due_at=next_report_due(d['date']))
     sources = {s[0]:s for s in d.get('sources', [])}
     for i, (name, keys) in enumerate(MODULES):
         src = sources.get(name)
@@ -95,7 +107,12 @@ def public_data(d, policy):
         # reason still travels in modules[].reason for the UI).
         card = d['cards'][i] if (available or missing_card) else dict(t=d['cards'][i]['t'],v='数据缺失',s=[reason,''],st=['待核实' if rule is None and not directed else '数据缺失','mut'])
         out['cards'].append(card)
-        out['modules'].append(dict(available=available,reason=None if available else reason,observed_at=src[2] if src else None))
+        out['modules'].append(dict(
+            available=available, reason=None if available else reason,
+            observed_at=src[2] if src and i != 4 else None,
+            attributed_at=src[2] if src and available and i == 4 else None,
+            source=src[1] if src and available else None,
+        ))
         if available:
             for key in keys:
                 if key in d: out[key]=d[key]

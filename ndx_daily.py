@@ -112,6 +112,26 @@ def fred(series):
     return s.dropna()
 
 
+def ndx_close(required_date=None, sources=None):
+    """Pick the first provider with a valid close on the requested US session."""
+    if sources is None:
+        sources = [
+            ("Yahoo ^NDX", lambda: yf_hist("^NDX")),
+            ("Stooq ^ndx", lambda: stooq("^ndx")),
+            ("FRED NASDAQ100（备用）", lambda: fred("NASDAQ100")),
+        ]
+
+    def clean(fetch):
+        series = fetch()
+        if series is None:
+            return None
+        series = series[~series.index.duplicated(keep="last")].sort_index()
+        return series[np.isfinite(series) & (series > 0)]
+
+    return first_ok("价格", [(name, lambda fetch=fetch: clean(fetch))
+                            for name, fetch in sources], required_date=required_date)
+
+
 def treasury_real():
     y0 = dt.date.today().year
     parts = []
@@ -468,6 +488,7 @@ def build_overview(cards):
 
 def main():
     ap = argparse.ArgumentParser(description="投资日报")
+    ap.add_argument("--session-date", type=dt.date.fromisoformat, help="目标美股交易日（YYYY-MM-DD）")
     ap.add_argument("--out", default="reports")
     ap.add_argument("--data", default="data")
     ap.add_argument("--proxy", help="如 http://127.0.0.1:7890（Clash 混合端口）")
@@ -495,12 +516,11 @@ def main():
         for k in ("价格", "VIX", "实际利率", "宽度", "Forward EPS"):
             SOURCES[k] = ["演示数据", str(ndx.index[-1].date())]
     else:
-        ndx = first_ok("价格", [("Yahoo ^NDX", lambda: yf_hist("^NDX")), ("Stooq ^ndx", lambda: stooq("^ndx")),
-                              ("FRED NASDAQ100（备用）", lambda: fred("NASDAQ100"))])
+        ndx = ndx_close(pd.Timestamp(a.session_date) if a.session_date else None)
         if ndx is None:
             sys.exit("NDX 价格获取失败，无法生成报告。请打开 Clash 并加 --proxy，或过 15 分钟再试。")
         if SOURCES["价格"][0].startswith("FRED"):
-            NOTES.append("价格使用 FRED 备用源：历史高点按近 10 年计算，数据约晚一个交易日")
+            NOTES.append(f"价格使用 FRED 备用源：历史高点按该源可用区间计算，序列始于 {ndx.index[0].date()}")
         vix = first_ok("VIX", [("CBOE 官方 CSV", cboe_vix), ("FRED VIXCLS", lambda: fred("VIXCLS")),
                                ("Yahoo ^VIX", lambda: yf_hist("^VIX"))],
                        required_date=ndx.index[-1])
