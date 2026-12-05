@@ -26,7 +26,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 NOTES = []      # 异常、备源、覆盖率说明
 SOURCES = {}    # 模块 -> [实际来源, 最新观测日期]
-N_VIEW = 756    # 图表保留的交易日数（约 3 年）
+N_VIEW = 2520   # 图表保留的交易日数（约 10 年）
 
 
 def note(msg):
@@ -115,7 +115,7 @@ def fred(series):
 def treasury_real():
     y0 = dt.date.today().year
     parts = []
-    for y in range(y0 - 3, y0 + 1):
+    for y in range(y0 - 10, y0 + 1):
         u = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
              f"daily-treasury-rates.csv/{y}/all?type=daily_treasury_real_yield_curve"
              f"&field_tdr_date_value={y}&page&_format=csv")
@@ -671,14 +671,29 @@ D.cards.forEach((c,i)=>{
   const el=document.createElement('div');el.className='card'+(i===0?' on':'');el.setAttribute('role','button');el.tabIndex=0;
   if(i===4)el.style.gridColumn='1/-1';
   el.innerHTML='<div class="hd"><span>'+c.t+'</span><span><i style="background:'+DOT[c.st[1]]+'"></i>'+c.st[0]+'</span></div><div class="big">'+c.v+'</div><div class="sub">'+c.s.join('<br>')+'</div>';
-  const go=()=>{cur=i;[...cw.children].forEach((x,j)=>x.classList.toggle('on',j===i));render()};
+  const go=()=>{cur=i;[...cw.children].forEach((x,j)=>x.classList.toggle('on',j===i));buildChips();render()};
   el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};cw.appendChild(el);
 });
 const cp=$('chips');
-[['3M',63],['6M',126],['1Y',252],['3Y',756]].forEach(([n,v])=>{
-  const b=document.createElement('button');b.className='chip'+(v===N?' on':'');b.textContent=n;
-  b.onclick=()=>{N=v;[...cp.children].forEach(x=>x.classList.toggle('on',x===b));render()};cp.appendChild(b);
-});
+const TIERS=[['1M',21],['3M',63],['6M',126],['1Y',252],['3Y',756],['5Y',1260],['10Y',2520]];
+const ALLN=100000;
+function seriesCount(){
+  let a=null;
+  if(cur===0)a=D.ndx;else if(cur===1)a=D.br?D.br.s50:null;else if(cur===2)a=D.vix;else if(cur===3)a=D.ry;else a=D.eps?D.eps.eps:null;
+  return a?a.filter(x=>x!=null).length:0;
+}
+function buildChips(){
+  cp.innerHTML='';
+  const cnt=seriesCount();
+  const shown=TIERS.filter(([n,v])=>cnt>=v);
+  shown.push(['全部',ALLN]);
+  const act=shown.some(([n,v])=>v===N)?N:ALLN;
+  shown.forEach(([n,v])=>{
+    const b=document.createElement('button');b.className='chip'+(v===act?' on':'');b.textContent=n;
+    b.onclick=()=>{N=v;[...cp.children].forEach(x=>x.classList.toggle('on',x===b));render()};cp.appendChild(b);
+  });
+}
+buildChips();
 const sl=a=>a?a.slice(-N):null;
 function ln(label,data,color,o){return Object.assign({label,data,borderColor:color,backgroundColor:color,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:.15},o||{})}
 function opts(fmt,yo,tk){return{responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
@@ -700,7 +715,7 @@ function mod(){
     return{ds:[ln('10Y 实际利率',sl(D.ry),C.b),ln('MA20',sl(D.ma20),C.o,{borderDash:[5,3],borderWidth:1.5}),ln('MA60',sl(D.ma60),C.a,{borderDash:[2,3],borderWidth:1.5})],
       fmt:v=>v.toFixed(2)+'%',lg:[['10Y 实际利率',C.b],['MA20',C.o,1],['MA60',C.a,1]],aria:'10 年期实际利率与均线'}}
   if(!D.eps)return null;const e=D.eps,pr=e.mode!=='快照'?3:0;
-  return{labels:e.dates,tk:[5,10],ds:[ln('NDX',e.ndx,C.b,{pointRadius:pr}),ln('Forward EPS',e.eps,C.a,{borderDash:[5,3],pointRadius:pr})],fmt:v=>v.toFixed(1),
+  return{labels:sl(e.dates),tk:[5,10],ds:[ln('NDX',sl(e.ndx),C.b,{pointRadius:pr}),ln('Forward EPS',sl(e.eps),C.a,{borderDash:[5,3],pointRadius:pr})],fmt:v=>v.toFixed(1),
     lg:[['NDX（起点=100）',C.b],['Forward EPS（起点=100）',C.a,1]],note:e.mode==='快照'?'EPS 来自每日快照':'快照不足 20 天，EPS 趋势取自分析师修正（约 90 天）',aria:'NDX 与 Forward EPS 指数化走势'}}
 function render(){
   const m=mod(),w1=$('w1'),w2=$('w2');
