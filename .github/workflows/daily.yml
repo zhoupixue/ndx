@@ -40,7 +40,7 @@ jobs:
         run: |
           if [ '${{ github.event_name }}' = 'schedule' ]; then
             python scripts/update_daily.py
-            elif [ '${{ github.event_name }}' = 'workflow_dispatch' ]; then
+            elif [ '${{ inputs.force }}' = 'true' ]; then
             python scripts/update_daily.py --force --skip-build
             python scripts/build_site.py
           else
