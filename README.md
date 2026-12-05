@@ -1,6 +1,6 @@
 # NDX · 纳指数据管线
 
-纳斯达克100 五大指标日报与 QDII 申购额度的数据仓库。GitHub Actions 每日生成报告与数据快照并提交回仓库；查看端直接读仓库文件（`reports/latest.html`、`data/`）。
+纳斯达克100 五大指标日报与 QDII 申购额度的数据仓库。GitHub Actions 每日生成报告与数据快照并提交回仓库；查看端直接读仓库文件（`reports/latest.html`、`data/`）。原 Cloudflare Pages 站点已于 2026-12-02 停用。
 
 ## 五大指标（保留原口径）
 
@@ -22,7 +22,7 @@
 
 ## SPX 对照曲线
 
-宽度页面仅展示 NDX 的 MA50/MA200 比例，状态保持原四项综合计算口径。VIX 图含 SPX 实际收盘点位，左轴为 VIX、右轴为 SPX 点位，不做归一化或缩放。SPX 由独立脚本 `scripts/update_spx.py` 读取 Cboe 官方 CSV，失败时尝试原引擎 Yahoo/Stooq 获取函数；缺失或日期未覆盖日报时不绘制替代曲线。真实收盘序列保存于 `data/spx_close.json`，每日工作流同步更新。
+宽度状态和背离只按 NDX 的 MA50/MA200 比例判断；标普宽度只作对照。VIX 图含 SPX 实际收盘点位，左轴为 VIX、右轴为 SPX 点位，不做归一化或缩放。SPX 由独立脚本 `scripts/update_spx.py` 读取 Cboe 官方 CSV，失败时尝试原引擎 Yahoo/Stooq 获取函数；缺失或日期未覆盖日报时不绘制替代曲线。真实收盘序列保存于 `data/spx_close.json`，每日工作流同步更新。
 
 ## 本地构建
 

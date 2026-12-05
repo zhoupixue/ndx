@@ -486,6 +486,26 @@ def build_overview(cards):
     return f"{head}{parts}。{tail}".strip()
 
 
+def next_report_due(report_date):
+    """A frozen artifact can detect its first missed close without a new deployment."""
+    import pandas_market_calendars as mcal
+    day = dt.date.fromisoformat(report_date)
+    schedule = mcal.get_calendar('NYSE').schedule(
+        start_date=day + dt.timedelta(days=1), end_date=day + dt.timedelta(days=14))
+    if schedule.empty:
+        return None
+    due = schedule.iloc[0]['market_close'].to_pydatetime() + dt.timedelta(minutes=15)
+    return due.isoformat()
+
+
+def render_report(data):
+    payload = dict(data)
+    if not payload['demo']:
+        payload['next_report_due_at'] = next_report_due(payload['date'])
+    data_json = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
+    return TEMPLATE.replace("__DATA__", data_json).replace("__CHARTJS__", chartjs())
+
+
 def main():
     ap = argparse.ArgumentParser(description="投资日报")
     ap.add_argument("--session-date", type=dt.date.fromisoformat, help="目标美股交易日（YYYY-MM-DD）")
@@ -629,8 +649,7 @@ def main():
              cards=cards, overview=build_overview(cards), breadth_method="ndx_only_v1",
              sources=[[k] + v for k, v in SOURCES.items()], notes=NOTES)
 
-    data_json = json.dumps(D, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
-    html = TEMPLATE.replace("__DATA__", data_json).replace("__CHARTJS__", chartjs())
+    html = render_report(D)
     os.makedirs(a.out, exist_ok=True)
     p1 = os.path.join(a.out, f"investment_daily_{date.date()}.html")
     for p in (p1, os.path.join(a.out, "latest.html")):
@@ -675,6 +694,7 @@ main{max-width:760px;margin:0 auto;padding:16px 14px 32px}
 </style></head><body><main>
 <div class="row"><span id="dt"></span><span id="mode"></span></div>
 <div id="ov"></div>
+<p id="report-freshness" class="row" role="status" hidden></p>
 <div id="cards"></div>
 <div id="chips"></div>
 <div id="lg"></div><div id="nt"></div>
@@ -693,11 +713,26 @@ const DOT={ok:'var(--ok)',warn:'var(--warn)',bad:'var(--bad)',mut:'var(--mut)'};
 let N=252,cur=0,c1=null,c2=null;
 $('dt').textContent='数据日期 '+D.date;$('mode').textContent=D.demo?'演示数据':'';
 $('ov').textContent=D.overview;
+const updateFreshness=()=>{
+  const due=Date.parse(D.next_report_due_at), stale=Number.isFinite(due)&&Date.now()>=due;
+  const status=$('report-freshness');
+  status.textContent=stale?'未更新：仍显示 '+D.date+' 收盘数据。':'';
+  status.hidden=!stale;
+};
+updateFreshness();
+const untilNextReport=Date.parse(D.next_report_due_at)-Date.now();
+if(untilNextReport>0&&untilNextReport<2147483647)setTimeout(updateFreshness,untilNextReport+10);
 const cw=$('cards');
 D.cards.forEach((c,i)=>{
   const el=document.createElement('div');el.className='card'+(i===0?' on':'');el.setAttribute('role','button');el.tabIndex=0;
   if(i===4)el.style.gridColumn='1/-1';
   el.innerHTML='<div class="hd"><span>'+c.t+'</span><span><i style="background:'+DOT[c.st[1]]+'"></i>'+c.st[0]+'</span></div><div class="big">'+c.v+'</div><div class="sub">'+c.s.join('<br>')+'</div>';
+  const src=D.sources.find(s=>s[0]===['价格','宽度','VIX','实际利率','Forward EPS'][i]);
+  if(src&&c.v!=='数据缺失'){
+    const stamp=document.createElement('div');stamp.className='sub';
+    stamp.textContent=src[1]+' · '+(i===4?'报告归属 ':'观测 ')+src[2]+(i!==4&&src[2]<D.date?'（早于本期）':'');
+    el.appendChild(stamp);
+  }
   const go=()=>{cur=i;[...cw.children].forEach((x,j)=>x.classList.toggle('on',j===i));buildChips();render()};
   el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};cw.appendChild(el);
 });

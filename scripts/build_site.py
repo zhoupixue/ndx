@@ -14,7 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-ORIGINAL_SHA = 'ba7eb175aa3516608d45f64bc9a541bcb3f21c4b0115389b672fbddc2f1bc015'
+ORIGINAL_SHA = 'f17a302cafbea08135b866ebaa664c992de385d6a77753015bcb62169bdeadf1'
 MODULES = [('价格', ['ndx','ma200','dd']), ('宽度', ['br']), ('VIX', ['vix']), ('实际利率', ['ry','ma20','ma60']), ('Forward EPS', ['eps'])]
 
 def load_report(path):
@@ -71,19 +71,8 @@ def with_current_breadth(d):
     return {**d, 'cards': cards, 'overview': build_overview(cards)}
 
 
-def next_report_due(report_date):
-    """A frozen artifact can detect its first missed close without a new deployment."""
-    import pandas_market_calendars as mcal
-    day = dt.date.fromisoformat(report_date)
-    schedule = mcal.get_calendar('NYSE').schedule(
-        start_date=day + dt.timedelta(days=1), end_date=day + dt.timedelta(days=14))
-    if schedule.empty:
-        return None
-    due = schedule.iloc[0]['market_close'].to_pydatetime() + dt.timedelta(minutes=15)
-    return due.isoformat()
-
-
 def public_data(d, policy):
+    from ndx_daily import next_report_due
     d = with_current_breadth(d)
     # Build from an explicit allowlist: raw source metadata and errors never go public.
     out = {k:d[k] for k in ('date','dates','demo')}
