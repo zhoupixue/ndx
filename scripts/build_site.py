@@ -14,7 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-ORIGINAL_SHA = '30be8b930ac53aacd0eb5ac131ed017fc9fd327b3f35cf5282aed0bc796fb367'
+ORIGINAL_SHA = '60839862544f1c50455f5599fe56e7a0daccd9403aaf3db8d0b0669f4d2b6729'
 MODULES = [('价格', ['ndx','ma200','dd']), ('宽度', ['br']), ('VIX', ['vix']), ('实际利率', ['ry','ma20','ma60']), ('Forward EPS', ['eps'])]
 
 def load_report(path):
