@@ -12,7 +12,7 @@ on:
       force:
       description: '用当前引擎重新生成已发布日期的报告'
       type: boolean
-      default: true
+      default: false
       required: false
 permissions:
   contents: write
