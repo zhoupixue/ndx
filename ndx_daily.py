@@ -226,14 +226,14 @@ def download_closes(tickers, period="4y", chunk=80):
     return df
 
 
-def breadth(closes):
+def breadth(closes, universe_size):
     res = {}
     for n in (50, 200):
         m = closes.rolling(n).mean()
         valid = m.notna() & closes.notna()
         cnt = valid.sum(axis=1)
         pct = ((closes > m) & valid).sum(axis=1) / cnt.replace(0, np.nan) * 100
-        res[n] = pct.where(cnt >= 0.6 * closes.shape[1])
+        res[n] = pct.where(cnt >= 0.6 * universe_size)
     return res
 
 
@@ -352,18 +352,22 @@ def card_price(ndx):
 
 
 def card_breadth(br, dd):
-    r = lambda k: br[k].dropna().iloc[-1]  # noqa: E731
-    avg = (br["s50"] + br["s200"] + br["n50"] + br["n200"]) / 4
-    a = avg.dropna()
-    st = ["强", "ok"] if a.iloc[-1] > 70 else ["中性偏强", "ok"] if a.iloc[-1] > 50 else \
-        ["偏弱", "warn"] if a.iloc[-1] > 30 else ["弱", "bad"]
-    line2 = f"MA50：{r('s50'):.0f}% · {r('n50'):.0f}%"
-    if dd.iloc[-1] > -3 and a.iloc[-1] - a.iloc[-21] < -5:
+    # The NDX state and its divergence use NDX only. A gap remains a gap.
+    n50, n200 = br["n50"], br["n200"]
+    if pd.isna(n50.iloc[-1]) or pd.isna(n200.iloc[-1]):
+        return missing("02 宽度", "当日 NDX 有效样本不足")
+    avg = (n50 + n200) / 2
+    latest = avg.iloc[-1]
+    st = ["强", "ok"] if latest > 70 else ["中性偏强", "ok"] if latest > 50 else \
+        ["偏弱", "warn"] if latest > 30 else ["弱", "bad"]
+    line2 = f"MA50：{n50.iloc[-1]:.1f}%"
+    if (dd is not None and len(avg) >= 21 and dd.iloc[-1] > -3
+            and latest - avg.iloc[-21] < -5):
         line2 += " · 价格近高点但宽度走弱"
         if st[1] == "ok":
             st = [st[0], "warn"]
-    return dict(t="02 宽度", v=f"{r('s200'):.0f}% · {r('n200'):.0f}%",
-                s=["站上 MA200（SPX · NDX）", line2], st=st)
+    return dict(t="02 宽度", v=f"{n200.iloc[-1]:.1f}%",
+                s=["NDX 站上 MA200", line2], st=st)
 
 
 def card_vix(vix):
@@ -510,15 +514,18 @@ def main():
             if not a.skip_breadth:
                 sp = first_list("SPX 成分股", [("Wikipedia", sp500_wiki), ("GitHub datasets", sp500_github),
                                               ("Slickcharts", lambda: slick_symbols("sp500"))])
-        if not a.skip_breadth and sp and nd:
+        if not a.skip_breadth and nd:
             try:
-                cl = download_closes(sorted(set(sp) | set(nd)))
-                cs = [c for c in cl.columns if c in set(sp)]
+                cl = download_closes(sorted(set(sp or []) | set(nd)))
+                cs = [c for c in cl.columns if c in set(sp or [])]
                 cn = [c for c in cl.columns if c in set(nd)]
-                bs, bn = breadth(cl[cs]), breadth(cl[cn])
+                bs, bn = breadth(cl[cs], len(sp or []) or 1), breadth(cl[cn], len(nd))
                 br = dict(s50=bs[50], s200=bs[200], n50=bn[50], n200=bn[200])
-                SOURCES["宽度"] = ["Yahoo 成分股日线自行计算", str(cl.index.max().date())]
-                NOTES.append(f"宽度覆盖：SPX {len(cs)}/{len(sp)} 只，NDX {len(cn)}/{len(nd)} 只有行情")
+                valid_ndx = bn[50].dropna().index.intersection(bn[200].dropna().index)
+                valid_ndx = valid_ndx[valid_ndx <= ndx.index[-1]]
+                if len(valid_ndx):
+                    SOURCES["宽度"] = ["Yahoo 成分股日线自行计算", str(valid_ndx.max().date())]
+                NOTES.append(f"宽度覆盖：SPX {len(cs)}/{len(sp or [])} 只，NDX {len(cn)}/{len(nd)} 只有行情")
             except Exception as e:  # noqa: BLE001
                 note(f"宽度计算失败（{type(e).__name__}: {str(e)[:80]}）")
         if not a.skip_eps and nd:
@@ -556,8 +563,8 @@ def main():
     try:
         if br is None:
             raise ValueError("无宽度数据")
-        brs = {k: align(v, base, f"宽度 {k}") for k, v in br.items()}
-        cards.append(card_breadth(brs, dd if dd is not None else pd.Series([-99.0], index=[base[-1]])))
+        brs = {k: v[~v.index.duplicated()].reindex(base) for k, v in br.items()}
+        cards.append(card_breadth(brs, dd))
         D["br"] = {k: lst(v.iloc[-N_VIEW:], 1) for k, v in brs.items()}
     except Exception as e:  # noqa: BLE001
         cards.append(missing("02 宽度"))
@@ -599,7 +606,7 @@ def main():
             note(f"基本面模块失败（{e}）")
 
     D.update(dates=[d.strftime("%Y-%m-%d") for d in base[-N_VIEW:]], date=str(date.date()), demo=a.demo,
-             cards=cards, overview=build_overview(cards),
+             cards=cards, overview=build_overview(cards), breadth_method="ndx_only_v1",
              sources=[[k] + v for k, v in SOURCES.items()], notes=NOTES)
 
     data_json = json.dumps(D, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")

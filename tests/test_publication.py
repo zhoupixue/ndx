@@ -2,7 +2,7 @@ import copy,hashlib,json,sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-from build_site import load_report,public_data,validate,ORIGINAL_SHA
+from build_site import load_report,public_data,validate,ORIGINAL_SHA,with_current_breadth
 
 class PublicationTests(unittest.TestCase):
     @classmethod
@@ -13,9 +13,11 @@ class PublicationTests(unittest.TestCase):
     def test_directed_public_data_equals_report(self):
         policy=json.loads((ROOT/'data/publication_policy.json').read_text())
         public=public_data(self.data,policy)
-        self.assertEqual(public['cards'],self.data['cards'])
+        normalized=with_current_breadth(self.data)
+        self.assertEqual(public['cards'],normalized['cards'])
+        self.assertEqual(public['cards'][:1]+public['cards'][2:],self.data['cards'][:1]+self.data['cards'][2:])
         for key in ('ndx','ma200','dd','br','vix','ry','ma20','ma60','eps','dates','date','overview'):
-            if key in self.data:self.assertEqual(public[key],self.data[key])
+            if key in self.data:self.assertEqual(public[key],normalized[key])
         self.assertNotIn('sources',public)
     def test_demo_cannot_publish(self):
         d=copy.deepcopy(self.data);d['demo']=True
