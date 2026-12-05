@@ -2,7 +2,7 @@ name: Validate NDX
 on:
   push:
     branches: [main]
-    paths-ignore: ['data/ndx_fwd_eps.csv', 'reports/latest.html', 'data/qdii.json', 'data/qdii_status.json']
+    paths-ignore: ['data/ndx_fwd_eps.csv', 'data/ndx_fwd_eps_audit.jsonl', 'reports/latest.html', 'data/qdii.json', 'data/qdii_status.json']
   pull_request:
 permissions:
   contents: read

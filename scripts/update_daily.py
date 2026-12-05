@@ -66,8 +66,12 @@ def main():
     # Run entirely in staging, so data failure never overwrites last known good snapshot.
     import shutil,tempfile
     with tempfile.TemporaryDirectory(prefix='ndx-') as tmp:
-        staging=Path(tmp);data=staging/'data';data.mkdir();snap=ROOT/'data/ndx_fwd_eps.csv'
-        if snap.exists():shutil.copy2(snap,data/snap.name)
+        staging=Path(tmp);data=staging/'data';data.mkdir()
+        from ndx_daily import EPS_DAILY, EPS_AUDIT
+        for name in (EPS_DAILY, EPS_AUDIT):
+            snap = ROOT/'data'/name
+            if snap.exists():
+                shutil.copy2(snap,data/name)
         engine_args = [sys.executable, str(ROOT/'ndx_daily.py'), '--out',
                        str(staging/'reports'), '--data', str(data)]
         # Preserve force's same-session guard: do not backdate current EPS using a historical target.
@@ -85,7 +89,9 @@ def main():
         (ROOT/'reports').mkdir(exist_ok=True)
         shutil.copy2(report,ROOT/'reports/latest.html')
         shutil.copy2(report,ROOT/'reports'/f'ndx_daily_{day}.html')
-        if (data/snap.name).exists():shutil.copy2(data/snap.name,snap)
+        for name in (EPS_DAILY, EPS_AUDIT):
+            if (data/name).exists():
+                shutil.copy2(data/name,ROOT/'data'/name)
         shutil.copy2(data/'spx_close.json',ROOT/'data/spx_close.json')
     if not a.skip_build:
         subprocess.run([sys.executable,str(ROOT/'scripts/build_site.py')],check=True)

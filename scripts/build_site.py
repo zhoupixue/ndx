@@ -14,7 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-ORIGINAL_SHA = 'f17a302cafbea08135b866ebaa664c992de385d6a77753015bcb62169bdeadf1'
+ORIGINAL_SHA = '30be8b930ac53aacd0eb5ac131ed017fc9fd327b3f35cf5282aed0bc796fb367'
 MODULES = [('价格', ['ndx','ma200','dd']), ('宽度', ['br']), ('VIX', ['vix']), ('实际利率', ['ry','ma20','ma60']), ('Forward EPS', ['eps'])]
 
 def load_report(path):
@@ -103,6 +103,8 @@ def public_data(d, policy):
             source=src[1] if src and available else None,
         ))
         if available:
+            if i == 4 and d.get('eps_provenance') is not None:
+                out['eps_provenance'] = d['eps_provenance']
             for key in keys:
                 if key in d: out[key]=d[key]
             if rule and rule.get('attribution'): out['attributions'].append(rule['attribution'])
