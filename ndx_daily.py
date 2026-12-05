@@ -527,7 +527,7 @@ def align(s, base, label, max_lag=5):
 def build_overview(cards):
     ok = [c for c in cards if c["v"] != "数据缺失"]
     if not ok:
-        return "今日数据均缺失，请查看页脚说明。"
+        return "今日数据均缺失。"
     parts = "；".join(f"{c['t'][3:]}：{c['st'][0]}" for c in ok)
     bad = [c["t"][3:] for c in ok if c["st"][1] == "bad"]
     warn = [c["t"][3:] for c in ok if c["st"][1] == "warn"]
@@ -794,7 +794,7 @@ D.cards.forEach((c,i)=>{
   const src=D.sources.find(s=>s[0]===['价格','宽度','VIX','实际利率','Forward EPS'][i]);
   if(src&&c.v!=='数据缺失'){
     const stamp=document.createElement('div');stamp.className='sub';
-    stamp.textContent=src[1]+' · '+(i===4?'报告归属 ':'观测 ')+src[2]+(i!==4&&src[2]<D.date?'（早于本期）':'');
+    stamp.textContent='来源 '+src[1]+' · '+(i===4?'报告归属 ':'更新 ')+src[2]+(i!==4&&src[2]<D.date?'（早于本期）':'');
     el.appendChild(stamp);
   }
   if(i===4&&D.eps_provenance&&c.v!=='数据缺失'){
@@ -851,7 +851,7 @@ function mod(){
 function render(){
   const m=mod(),w1=$('w1'),w2=$('w2');
   if(c1){c1.destroy();c1=null}if(c2){c2.destroy();c2=null}
-  if(!m){w1.style.display='none';w2.style.height='0';$('lg').innerHTML='';$('nt').textContent='';$('msg').style.display='block';$('msg').textContent='数据缺失：该模块的所有来源均不可用，详见页脚说明';return}
+  if(!m){w1.style.display='none';w2.style.height='0';$('lg').innerHTML='';$('nt').textContent='';$('msg').style.display='block';$('msg').textContent='数据缺失：该模块的所有来源均不可用';return}
   $('msg').style.display='none';w1.style.display='block';
   $('lg').innerHTML=m.lg.map(x=>'<span><span style="width:16px;height:0;border-top:2px '+(x[2]?'dashed':'solid')+' '+x[1]+'"></span>'+x[0]+'</span>').join('');
   $('nt').textContent=m.note||'';$('c1').setAttribute('aria-label',m.aria);
@@ -860,9 +860,7 @@ function render(){
   if(m.sub){w2.style.height='90px';c2=new Chart($('c2'),{type:'line',data:{labels:lb,datasets:m.sub.ds},options:opts(m.sub.fmt,m.sub.yo,tk)})}else w2.style.height='0';
 }
 render();
-let h='<h3>数据来源</h3><ul>'+D.sources.map(s=>'<li>'+s[0]+'：'+s[1]+'（最新 '+s[2]+'）</li>').join('')+'</ul>';
-if(D.notes.length)h+='<h3>备源与异常</h3><ul>'+D.notes.map(s=>'<li>'+s+'</li>').join('')+'</ul>';
-$('foot').innerHTML=h;
+$('foot').textContent='数据来源：Yahoo Finance、CBOE、美国财政部、FRED、Slickcharts 等公开来源，版权归各自权利方所有并遵循其使用条款；本页仅供个人研究，不构成投资建议。';
 </script></body></html>
 """
 
