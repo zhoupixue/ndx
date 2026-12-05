@@ -26,7 +26,7 @@ UA = {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
                     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
 NOTES = []      # 异常、备源、覆盖率说明
 SOURCES = {}    # 模块 -> [实际来源, 最新观测日期]
-N_VIEW = 2520   # 图表保留的交易日数（约 10 年）
+N_VIEW = 12000   # 图表保留的交易日数（取数据源最长：^NDX 全历史约 10100 个交易日）
 
 
 def note(msg):
@@ -115,7 +115,7 @@ def fred(series):
 def treasury_real():
     y0 = dt.date.today().year
     parts = []
-    for y in range(y0 - 10, y0 + 1):
+    for y in range(2003, y0 + 1):
         u = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
              f"daily-treasury-rates.csv/{y}/all?type=daily_treasury_real_yield_curve"
              f"&field_tdr_date_value={y}&page&_format=csv")
