@@ -3,17 +3,17 @@ name: NDX daily close
 on:
   push:
     branches: [main]
-    paths: ['web/**', 'scripts/build_site.py', 'scripts/update_daily.py']
+    paths: ['.github/workflows/daily.yml', 'web/**', 'scripts/build_site.py', 'scripts/update_daily.py']
   schedule:
     # 北京时间次日 04:17、05:17 提前取数，06:17 兜底补跑。
     - cron: '17 20,21,22 * * 1-5'
   workflow_dispatch:
-      inputs:
+    inputs:
       force:
-      description: '用当前引擎重新生成已发布日期的报告'
-      type: boolean
-      default: false
-      required: false
+        description: '用当前引擎重新生成已发布日期的报告'
+        type: boolean
+        default: false
+        required: false
 permissions:
   contents: write
 concurrency:
