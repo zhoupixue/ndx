@@ -1,2 +1,3 @@
 {"date": "2026-12-04", "ndx": 26895.390625, "fwd_eps": 1510.9383296684405, "fwd_pe": 17.80045558239423, "coverage": 0.9958, "weight_src": "Slickcharts 权重", "fetched_at": "2026-12-05T14:45:32.024747+00:00", "effective_count": 98, "kind": "rerun"}
 {"date": "2026-12-07", "ndx": 26454.18359375, "fwd_eps": 1506.6002360954728, "fwd_pe": 17.55886064528242, "coverage": 0.9958008398320338, "weight_src": "Slickcharts 权重", "fetched_at": "2026-12-08T00:29:01.985949+00:00", "effective_count": 98, "kind": "first"}
+{"date": "2026-12-08", "ndx": 26691.376953125, "fwd_eps": 1504.196111046029, "fwd_pe": 17.744612392704315, "coverage": 0.9957987396218866, "weight_src": "Slickcharts 权重", "fetched_at": "2026-12-09T02:06:21.808812+00:00", "effective_count": 98, "kind": "first"}
