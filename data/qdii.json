@@ -2,16 +2,16 @@
   "schema_version": 1,
   "source": "FEIXIA",
   "source_url": "https://feixia.org/",
-  "fetched_at": "2026-12-11T12:16:26.869112+00:00",
-  "source_update_label": "1小时前",
+  "fetched_at": "2026-12-12T06:04:41.853447+00:00",
+  "source_update_label": "3分钟前",
   "source_updated_at": null,
-  "source_total_yuan": 140.0,
-  "source_sha256": "09592be5fc485bcdbb8f374cbe00de69d9e9443c6a49393d29e683123baa01a1",
+  "source_total_yuan": 150.0,
+  "source_sha256": "aeaef44048c084470f39d877dc2eafe86f6b216eadff6c4fb0603d9d0ad6f044",
   "share_count": 43,
   "group_count": 22,
   "counts": {
-    "limited": 18,
-    "paused": 25
+    "limited": 19,
+    "paused": 24
   },
   "funds": [
     {
@@ -61,6 +61,14 @@
       "status": "limited",
       "limit_yuan": 5.0,
       "source_label": "5元"
+    },
+    {
+      "code": "160213",
+      "name": "国泰纳斯达克100指数QDII",
+      "share_class": "独立份额",
+      "status": "limited",
+      "limit_yuan": 10.0,
+      "source_label": "10元"
     },
     {
       "code": "019524",
@@ -186,14 +194,6 @@
       "code": "017030",
       "name": "国泰标普500ETF发起联接（QDII）C",
       "share_class": "C",
-      "status": "paused",
-      "limit_yuan": null,
-      "source_label": "暂停申购"
-    },
-    {
-      "code": "160213",
-      "name": "国泰纳斯达克100指数QDII",
-      "share_class": "独立份额",
       "status": "paused",
       "limit_yuan": null,
       "source_label": "暂停申购"
@@ -668,9 +668,9 @@
           "code": "160213",
           "name": "国泰纳斯达克100指数QDII",
           "share_class": "独立份额",
-          "status": "paused",
-          "limit_yuan": null,
-          "source_label": "暂停申购"
+          "status": "limited",
+          "limit_yuan": 10.0,
+          "source_label": "10元"
         }
       ]
     },
@@ -860,6 +860,15 @@
     }
   ],
   "changes": [
+    {
+      "code": "160213",
+      "name": "国泰纳斯达克100指数QDII",
+      "observed_at": "2026-12-12T06:04:41.853447+00:00",
+      "previous_status": "paused",
+      "previous_limit_yuan": null,
+      "status": "limited",
+      "limit_yuan": 10.0
+    },
     {
       "code": "006479",
       "name": "广发纳斯达克100ETF联接(QDII)C",
