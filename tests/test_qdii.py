@@ -1,4 +1,4 @@
-import copy,datetime as dt,json,sys,tempfile,unittest
+import copy,datetime as dt,json,re,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'scripts'))
@@ -47,6 +47,25 @@ class QDIITests(unittest.TestCase):
         self.assertEqual([r['code'] for r in updated['funds']], ['019736'])
         self.assertEqual(updated['changes'][0]['limit_yuan'], 5)
 
+    def test_invalid_amount_share_is_skipped_not_fatal(self):
+        for bad in ('NaN','Infinity','-5','abc'):
+            page=re.sub(r'今日可申购总额度：[^<]*元','今日可申购总额度：10元',fixture('10','10元').replace('data-value="10"',f'data-value="{bad}"'))
+            d=q.parse_homepage(page)
+            self.assertEqual([r['code'] for r in d['funds']],['019737'])
+            self.assertEqual([r['code'] for r in d['skipped']],['019736'])
+            snap=q.make_snapshot(d,[]);q.validate_snapshot(snap)
+            self.assertEqual(snap['source_total_yuan'],0)
+            self.assertEqual(snap['skipped_funds'][0]['raw_value'],bad)
+    def test_skipped_share_is_not_treated_as_missing(self):
+        previous=q.make_snapshot(q.parse_homepage(fixture()),[])
+        d=q.parse_homepage(fixture('10','10元').replace('data-value="10"','data-value="NaN"'))
+        snap=q.make_snapshot(d,[],previous)  # 不应抛 UnconfirmedMissingFunds
+        q.validate_snapshot(snap)
+        self.assertEqual([r['code'] for r in snap['funds']],['019737'])
+    def test_many_invalid_amounts_still_fail(self):
+        rows=''.join(f'<tr><td><a href="/f/0197{i:02d}.html"><div>宝盈纳斯达克100指数A<span>A类</span></div></a></td><td data-value="NaN">10元</td></tr>' for i in range(36,42))
+        page=f'<h1>QDII基金</h1><p>今日可申购总额度：0元</p><table id="fundTable"><tbody>{rows}</tbody></table><section><h2>暂停申购</h2><table><tbody><tr><td><a href="/f/019750.html"><div>宝盈纳斯达克100指数C<span>C类</span></div></a></td></tr></tbody></table></section><p>数据更新：2小时前</p>'
+        with self.assertRaises(ValueError):q.parse_homepage(page)
     def test_failed_fetch_preserves_previous_snapshot(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);(root/'data').mkdir();p=root/'data/qdii.json';p.write_text('unchanged')

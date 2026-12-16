@@ -35,7 +35,7 @@ def parse_homepage(raw):
     if len(open_tables)!=1: raise ValueError('可申购表结构变化')
     closed_sections=doc.xpath('//section[.//h2[contains(normalize-space(.),"暂停申购")]]')
     if len(closed_sections)!=1: raise ValueError('暂停表结构变化')
-    rows=[]
+    rows=[];skipped=[]
     for parent,paused in [(open_tables[0],False),(closed_sections[0],True)]:
         for tr in parent.xpath('.//tbody/tr'):
             links=tr.xpath('.//a[starts-with(@href,"/f/")]')
@@ -57,8 +57,16 @@ def parse_homepage(raw):
                     state='unlimited'
                 else:
                     try: v=Decimal(raw_value)
-                    except (InvalidOperation,TypeError): raise ValueError('额度缺失或无效')
-                    if not v.is_finite() or v<0: raise ValueError('额度非有限数或负数')
+                    except (InvalidOperation,TypeError): v=None
+                    if v is None or not v.is_finite() or v<0:
+                        # 单个份额额度异常（缺失/非有限数/负数）：跳过该份额并记录，
+                        # 不拖垮整轮；异常过多时在下方整轮失败保留旧快照。
+                        reason='额度缺失或无效' if v is None else '额度非有限数或负数'
+                        skipped.append(dict(code=m[1],name=name,share_class=share,
+                            raw_value=raw_value,source_label=label,reason=reason))
+                        print(f"QDII 跳过异常份额 {m[1]} {name}（{share}类）："
+                              f"data-value={raw_value!r} 显示={label!r} 原因={reason}",file=sys.stderr)
+                        continue
                     # FEIXIA guide defines open rows with zero as unlimited, never paused.
                     if v==0:
                         if label not in ('0元','0.0元','0.00元'): raise ValueError('零额度显示不一致')
@@ -69,16 +77,25 @@ def parse_homepage(raw):
                         state='limited';amount=float(v)
             rows.append(dict(code=m[1],name=name,share_class=share,status=state,limit_yuan=amount,source_label=label))
     if not rows or len(rows)>1000: raise ValueError('基金数量异常')
+    # 容错上限：跳过数超过 3 个且超过总行数 10% 时，视为数据源整体变化，
+    # 整轮失败保留旧快照，不写残缺数据。
+    if len(skipped)>3 and len(skipped)>0.1*(len(rows)+len(skipped)):
+        # 2026-12-16 起源站把额度改为验证后异步下发，未验证时整表 data-value=-1、
+        # 显示「加载中…」：这不是数据异常，整轮保留旧快照并明确报因。
+        if all(r['source_label'].startswith('加载中') for r in skipped):
+            raise ValueError(f"源站额度未下发（{len(skipped)} 个份额显示加载中，疑似验证门控），保留上一版")
+        raise ValueError(f'异常份额过多（{len(skipped)}/{len(rows)+len(skipped)}），保留上一版')
     codes=[r['code'] for r in rows]
     if len(codes)!=len(set(codes)): raise ValueError('重复基金代码')
     summary=re.search(r'今日可申购总额度[：:]\s*([\d,.]+)\s*元',text(doc))
     if not summary: raise ValueError('源站合计缺失')
     total=float(Decimal(summary[1].replace(',','')))
     actual=sum(r['limit_yuan'] or 0 for r in rows)
-    if abs(actual-total)>.001: raise ValueError('份额额度合计与源站不一致')
+    # 有跳过份额时其额度未知，无法与源站合计精确对账；无跳过时仍严格对账。
+    if not skipped and abs(actual-total)>.001: raise ValueError('份额额度合计与源站不一致')
     updated=re.search(r'数据更新[：:]\s*([^\s<]+)',text(doc))
     if not updated: raise ValueError('源站更新提示缺失')
-    return dict(funds=rows,source_total_yuan=total,source_update_label=updated[1])
+    return dict(funds=rows,skipped=skipped,source_total_yuan=total,source_update_label=updated[1])
 
 def group_funds(funds, mapping):
     by_code={r['code']:r for r in funds};used=set();result=[]
@@ -135,7 +152,8 @@ def make_snapshot(parsed, mapping, previous=None, captured=None, digest=None, *,
     groups=group_funds(funds,mapping);counts=Counter(r['status'] for r in funds)
     previous=previous or {};old={r['code']:r for r in previous.get('funds',[])}
     missing_counts = missing_counts or {}
-    absent = set(old) - {r['code'] for r in funds}
+    skipped=parsed.get('skipped',[])
+    absent = set(old) - {r['code'] for r in funds} - {r['code'] for r in skipped}
     counts_by_code = {code: min(missing_counts.get(code, 0) + 1, MISSING_CONFIRMATIONS)
                       for code in absent}
     if any(count < MISSING_CONFIRMATIONS for count in counts_by_code.values()):
@@ -150,7 +168,10 @@ def make_snapshot(parsed, mapping, previous=None, captured=None, digest=None, *,
                 status=r['status'],limit_yuan=r['limit_yuan']))
     return dict(schema_version=1,source='FEIXIA',source_url=SOURCE,fetched_at=captured,
         source_update_label=parsed['source_update_label'],source_updated_at=None,
-        source_total_yuan=parsed['source_total_yuan'],source_sha256=digest,
+        source_total_yuan=(sum(r['limit_yuan'] or 0 for r in funds) if skipped
+                           else parsed['source_total_yuan']),
+        source_total_yuan_reported=parsed['source_total_yuan'],skipped_funds=skipped,
+        source_sha256=digest,
         share_count=len(funds),group_count=len(groups),counts=dict(counts),
         funds=funds,groups=groups,changes=history[:200])
 
