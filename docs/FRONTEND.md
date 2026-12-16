@@ -16,7 +16,7 @@ ndx_daily.py（引擎，哈希锁定）→ GitHub Actions 每日生成 reports/l
 frontend/server（actions.ts）
   refreshDashboard：抓 raw.githubusercontent.com/zhoupixue/ndx/main/reports/latest.html，
     正则提取内嵌 JSON → 严格校验 → 写入单行快照缓存（drizzle/SQLite，见 server/src/schema.ts）
-    同时直读 https://feixia.org/ 解析 QDII 额度（actions.ts 内是 scripts/update_qdii.py 的 TS 移植版，口径必须与 Python 版一致）
+    同时读仓库 data/qdii.json 的 QDII 额度快照（上游只由 scripts/update_qdii.py 在工作流里读；actions.ts 只复核快照内部一致性，口径与 Python 版 validate_snapshot 一致）
     SPX 对照曲线优先直读 Cboe 官方 CSV 全历史，失败回退仓库 data/spx_close.json
   getDashboard：只读缓存快照，不现算
 frontend/client（App.tsx）：渲染快照原文，含五指标图（recharts）、时间范围切换、QDII 四分区、Widget 视图
@@ -31,7 +31,7 @@ frontend/client（App.tsx）：渲染快照原文，含五指标图（recharts�
 3. **每张指标卡内有一行来源标注**：「来源 {该指标来源} · 更新 {该指标观测日期}」；盈利预期卡用「报告归属」；各卡日期用各自来源的观测日期（实际利率常比报告日期早一天），不要统一写报告日期；资金价格卡的来源行与观测日期合并为一行，不重复。
 4. **「如何理解这个指标」面板内不再出现来源和日期**，只放指标解读规则。
 5. **页脚只有署名**：「数据署名：」单独一行，下一行是署名内容合并成的一行（原文在 client 的 attributions 渲染处与 server 的 payload.attributions）；不放数据仓库地址、不放来源清单。
-6. **QDII 分四区展示**：纳指有额度 / 标普有额度 / 纳指无额度 / 标普无额度；分组与 A/C 配对按 actions.ts 内嵌的 qdii_groups 映射（源头是 `data/qdii_groups.json`）；每组额度 = 任一不限购则不限购，否则取限购份额最大值，否则暂停申购。
+6. **QDII 分四区展示**：纳指有额度 / 标普有额度 / 纳指无额度 / 标普无额度；分组与 A/C 配对用快照自带的 groups（源头是 `data/qdii_groups.json`，由 update_qdii.py 配对写入快照）；每组额度 = 任一不限购则不限购，否则取限购份额最大值，否则暂停申购。
 7. **时间范围档位**：按每条序列自身数据长度给档（1M/3M/6M/1Y/3Y/5Y/10Y/全部），够不着的档位不挂、与「全部」逐点相同的档位也不挂（死按钮规则）；每图恒带「全部」；每个指标独立记忆自己选的档位；每图时间轴按自身序列首末非空点裁剪，不留空白。
 8. **卡片最后一行到底边的距离**与卡片其他三边一致（统一内边距，最后一行不另加行距）；QDII 卡片同样适用。
 
@@ -47,6 +47,6 @@ frontend/client（App.tsx）：渲染快照原文，含五指标图（recharts�
 ## 复刻验收清单
 
 - 五卡数值与状态与 `reports/latest.html` 内嵌 JSON 逐项一致（价格回撤、宽度、VIX、资金价格、盈利预期）。
-- QDII 总额、43 份额 / 22 分组（以飞侠当日页面为准）、限购/暂停计数与直读结果一致。
+- QDII 总额、43 份额 / 22 分组、限购/暂停计数与仓库 data/qdii.json 快照一致。
 - 断网或源站异常时刷新失败，页面仍显示上一版快照与原数据日期。
 - 每卡来源行日期 = 该指标 sources 里的观测日期；页脚只有「数据署名：」加一行署名。

@@ -9,14 +9,13 @@
 // source the repo's data/spx_close.json declares; that file is only an
 // 850-row window of it), with the repo file as fallback.
 //
-// The QDII quotas are read directly from the FEIXIA homepage
-// (https://feixia.org/) at refresh time, parsed and validated with the
-// same rules as the repo's scripts/update_qdii.py: A/C shares stay
-// separate, and the parsed per-share limits must sum exactly to the
-// total the source page publishes. A share that disappears from the
-// page must be missing on 3 consecutive successful parses before it is
-// dropped. Any fetch or validation failure keeps the previous QDII
-// block — bad data never overwrites a good snapshot.
+// The QDII quotas come from the repo's own snapshot data/qdii.json,
+// written by scripts/update_qdii.py on the repo's scheduled workflow
+// (the only reader of the upstream source; it pairs A/C shares, applies
+// the missing-share confirmation rule, and validates before committing).
+// The snapshot is re-validated for internal consistency here, and any
+// fetch or validation failure keeps the previous QDII block — bad data
+// never overwrites a good snapshot.
 //
 // refreshDashboard validates a fresh fetch and only then replaces the
 // cached snapshot; any failure keeps the previous good snapshot.
@@ -92,8 +91,6 @@ const payloadSchema = z.object({
   report: reportSchema,
   spx: z.array(numOrNull).nullable(),
   qdii: qdiiSchema.nullable(),
-  // FEIXIA missing-share confirmation counters (see refreshDashboard).
-  qdiiMissingCounts: z.record(z.string(), z.number()).optional(),
   attributions: z.array(z.string()),
 });
 
@@ -260,230 +257,105 @@ function alignSpx(raw: unknown, dates: string[]): (number | null)[] | null {
 }
 
 // ---------------------------------------------------------------------------
-// FEIXIA direct read (port of the repo's scripts/update_qdii.py).
+// QDII quotas from the repo snapshot data/qdii.json.
 //
-// Parses the public homepage https://feixia.org/ only — no login, no
-// private endpoints. Every structural surprise throws, and the caller
-// keeps the previous QDII snapshot instead of storing anything partial.
+// scripts/update_qdii.py (run by the repo's scheduled workflow) is the
+// only reader of the upstream source; it validates, pairs A/C shares,
+// applies the missing-share confirmation rule, and commits the snapshot.
+// Here the snapshot's internal consistency is re-checked before it is
+// cached, mirroring validate_snapshot in update_qdii.py. Snapshots from
+// before the 2026-12-16 source switch carry source "FEIXIA"; current
+// ones carry "QINGUANGHUI" plus source_date. Both stay acceptable — the
+// workflow's next run replaces the file either way.
 // ---------------------------------------------------------------------------
 
-const FEIXIA_URL = "https://feixia.org/";
-const QDII_MISSING_CONFIRMATIONS = 3;
+const qdiiSnapshotSchema = z.object({
+  schema_version: z.literal(1),
+  source: z.enum(["FEIXIA", "QINGUANGHUI"]),
+  fetched_at: z.string(),
+  source_update_label: z.string().nullable().optional(),
+  source_date: z.string().nullable().optional(),
+  source_total_yuan: z.number(),
+  share_count: z.number(),
+  group_count: z.number(),
+  counts: z.record(z.string(), z.number()),
+  funds: z.array(qdiiShareSchema),
+  groups: qdiiSchema.shape.groups,
+});
 
-type QdiiShare = z.infer<typeof qdiiShareSchema>;
-type QdiiGroupParsed = z.infer<typeof qdiiSchema>["groups"][number];
+type Qdii = z.infer<typeof qdiiSchema>;
 
-// A/C share pairing, verbatim from the repo's data/qdii_groups.json.
-const QDII_GROUPS: Array<{ id: string; name: string; index: string; codes: string[] }> = [
-  { id: "019736", name: "宝盈纳斯达克100指数", index: "ndx", codes: ["019736", "019737"] },
-  { id: "000834", name: "大成纳斯达克100ETF联接", index: "ndx", codes: ["000834", "008971"] },
-  { id: "040046", name: "华安纳斯达克100ETF联接", index: "ndx", codes: ["040046", "014978"] },
-  { id: "019524", name: "华泰柏瑞纳斯达克100ETF联接", index: "ndx", codes: ["019524", "019525"] },
-  { id: "539001", name: "建信纳斯达克100指数", index: "ndx", codes: ["539001", "012752"] },
-  { id: "017641", name: "摩根标普500指数", index: "spx", codes: ["017641", "019305"] },
-  { id: "019172", name: "摩根纳斯达克100指数", index: "ndx", codes: ["019172", "019173"] },
-  { id: "016452", name: "南方纳斯达克100指数", index: "ndx", codes: ["016452", "016453"] },
-  { id: "019441", name: "万家纳斯达克100指数", index: "ndx", codes: ["019441", "019442"] },
-  { id: "019547", name: "招商纳斯达克100ETF", index: "ndx", codes: ["019547", "019548"] },
-  { id: "050025", name: "博时标普500ETF联接", index: "spx", codes: ["050025", "006075"] },
-  { id: "270042", name: "广发纳斯达克100ETF联接", index: "ndx", codes: ["270042", "006479"] },
-  { id: "017028", name: "国泰标普500ETF联接", index: "spx", codes: ["017028", "017030"] },
-  { id: "160213", name: "国泰纳斯达克100指数", index: "ndx", codes: ["160213"] },
-  { id: "018064", name: "华夏标普500ETF联接", index: "spx", codes: ["018064", "018065"] },
-  { id: "015299", name: "华夏纳斯达克100ETF联接", index: "ndx", codes: ["015299", "015300"] },
-  { id: "018966", name: "汇添富纳斯达克100ETF联接", index: "ndx", codes: ["018966", "018967"] },
-  { id: "016532", name: "嘉实纳斯达克100联接", index: "ndx", codes: ["016532", "016533"] },
-  { id: "007721", name: "天弘标普500指数", index: "spx", codes: ["007721", "007722"] },
-  { id: "018043", name: "天弘纳斯达克100指数", index: "ndx", codes: ["018043", "018044"] },
-  { id: "161125", name: "易方达标普500指数", index: "spx", codes: ["161125", "012860"] },
-  { id: "161130", name: "易方达纳斯达克100ETF联接", index: "ndx", codes: ["161130", "012870"] },
-];
+/** Validate the repo QDII snapshot and project it to the cached shape. */
+function validateQdiiSnapshot(raw: unknown): Qdii {
+  const parsed = qdiiSnapshotSchema.safeParse(raw);
+  if (!parsed.success) throw new Error("仓库 QDII 快照字段不完整，已拒绝写入");
+  const snap = parsed.data;
 
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&amp;/g, "&");
-}
-
-/** Text content of an HTML fragment, mirroring ' '.join(el.itertext()). */
-function textOf(htmlFragment: string): string {
-  return decodeEntities(htmlFragment.replace(/<[^>]*>/g, " "))
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function parseDecimal(raw: string | null): number | null {
-  if (raw == null) return null;
-  const t = raw.trim();
-  if (!/^-?\d+(\.\d+)?$/.test(t)) return null;
-  const v = Number(t);
-  return Number.isFinite(v) ? v : null;
-}
-
-function parseFeixiaRow(tr: string, paused: boolean): QdiiShare {
-  const links = [...tr.matchAll(/<a\b[^>]*?href="(\/f\/[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
-  if (links.length !== 1 || !links[0]) throw new Error("飞侠页面基金链接缺失或重复");
-  const hrefMatch = /^\/f\/(\d{6})\.html$/.exec(links[0][1] ?? "");
-  if (!hrefMatch || !hrefMatch[1]) throw new Error("飞侠页面基金代码无效");
-  const code = hrefMatch[1];
-  const anchorInner = links[0][2] ?? "";
-  const divMatch = /<div\b[^>]*>([\s\S]*?)<\/div>/.exec(anchorInner);
-  if (!divMatch || divMatch[1] == null) throw new Error("飞侠页面基金名称缺失");
-  const divInner = divMatch[1];
-  const badgeMatch = /<span\b[^>]*>([\s\S]*?)<\/span>/.exec(divInner);
-  const badge = badgeMatch ? textOf(badgeMatch[1] ?? "") : "";
-  const name = textOf(divInner.replace(/<span\b[^>]*>[\s\S]*?<\/span>/g, ""));
-  if (!name || !["纳斯达克", "纳指", "标普"].some((k) => name.includes(k))) {
-    throw new Error("飞侠页面出现未识别基金名称");
+  const fetchedAt = Date.parse(snap.fetched_at);
+  if (!Number.isFinite(fetchedAt) || fetchedAt > Date.now() + 5 * 60_000) {
+    throw new Error("仓库 QDII 快照采集时间无效");
   }
-  const share = badge ? badge.replace(/类$/, "") : "独立份额";
-  if (!["A", "C", "独立份额"].includes(share)) throw new Error("飞侠页面份额类别变化");
-
-  let amount: number | null = null;
-  let label = "暂停申购";
-  let status = "paused";
-  if (!paused) {
-    const cells = [...tr.matchAll(/<td\b([^>]*)>([\s\S]*?)<\/td>/g)];
-    const cell = cells[1];
-    label = cell ? textOf(cell[2] ?? "") : "";
-    const dvMatch = cell ? /\bdata-value="([^"]*)"/.exec(cell[1] ?? "") : null;
-    const rawValue = dvMatch ? (dvMatch[1] ?? null) : null;
-    if (label === "不限购") {
-      if (rawValue !== null && parseDecimal(rawValue) !== 0) {
-        throw new Error("飞侠页面不限购与数值不一致");
-      }
-      status = "unlimited";
-    } else {
-      const v = parseDecimal(rawValue);
-      if (v == null || v < 0) throw new Error("飞侠页面额度缺失或无效");
-      if (v === 0) {
-        // FEIXIA defines open rows with zero as unlimited, never paused.
-        if (!["0元", "0.0元", "0.00元"].includes(label)) {
-          throw new Error("飞侠页面零额度显示不一致");
-        }
-        status = "unlimited";
-      } else {
-        const shown = /^([\d,.]+)元$/.exec(label.replace(/\s/g, ""));
-        if (!shown || !shown[1] || Number(shown[1].replace(/,/g, "")) !== v) {
-          throw new Error("飞侠页面显示额度与数值不一致");
-        }
-        status = "limited";
-        amount = v;
-      }
-    }
+  if (snap.source_date != null && !/^\d{4}-\d{2}-\d{2}$/.test(snap.source_date)) {
+    throw new Error("仓库 QDII 快照数据源日期无效");
   }
-  return { code, name, share_class: share, status, limit_yuan: amount, source_label: label };
-}
-
-function feixiaTableRows(segment: string): string[] {
-  const tbody = /<tbody\b[^>]*>([\s\S]*?)<\/tbody>/.exec(segment);
-  if (!tbody || tbody[1] == null) throw new Error("飞侠页面表格结构变化");
-  return [...tbody[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map((m) => m[0]);
-}
-
-interface FeixiaParsed {
-  funds: QdiiShare[];
-  sourceTotalYuan: number;
-  sourceUpdateLabel: string;
-}
-
-/** Parse and strictly validate the FEIXIA homepage, mirroring parse_homepage. */
-function parseFeixiaHomepage(raw: string): FeixiaParsed {
-  if (raw.length > 2_000_000) throw new Error("飞侠源页面体积异常");
-  const h1Text = [...raw.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)]
-    .map((m) => textOf(m[1] ?? ""))
-    .join("");
-  if (!h1Text.includes("QDII")) throw new Error("飞侠源页面不是 QDII 看板");
-
-  const tableTag = /<table\b[^>]*\bid="fundTable"[^>]*>/.exec(raw);
-  if (!tableTag) throw new Error("飞侠可申购表结构变化");
-  const tableEnd = raw.indexOf("</table>", tableTag.index);
-  if (tableEnd < 0) throw new Error("飞侠可申购表结构变化");
-  const openTable = raw.slice(tableTag.index, tableEnd);
-
-  const sections = [...raw.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/g)].map((m) => m[0]);
-  const closedSections = sections.filter((s) => {
-    const h2 = /<h2\b[^>]*>([\s\S]*?)<\/h2>/.exec(s);
-    return h2 ? textOf(h2[1] ?? "").includes("暂停申购") : false;
-  });
-  if (closedSections.length !== 1 || !closedSections[0]) throw new Error("飞侠暂停表结构变化");
-
-  const funds: QdiiShare[] = [];
-  for (const tr of feixiaTableRows(openTable)) funds.push(parseFeixiaRow(tr, false));
-  for (const tr of feixiaTableRows(closedSections[0])) funds.push(parseFeixiaRow(tr, true));
-
-  if (funds.length === 0 || funds.length > 1000) throw new Error("飞侠基金数量异常");
+  const funds = snap.funds;
+  if (funds.length === 0 || funds.length > 1000) {
+    throw new Error("仓库 QDII 快照份额数量异常");
+  }
   const codes = funds.map((f) => f.code);
-  if (new Set(codes).size !== codes.length) throw new Error("飞侠页面重复基金代码");
-
-  const pageText = textOf(raw);
-  const summary = /今日可申购总额度[：:]\s*([\d,.]+)\s*元/.exec(pageText);
-  if (!summary || !summary[1]) throw new Error("飞侠源站合计缺失");
-  const total = Number(summary[1].replace(/,/g, ""));
-  if (!Number.isFinite(total) || total < 0) throw new Error("飞侠源站合计无效");
-  const actual = funds.reduce((sum, f) => sum + (f.limit_yuan ?? 0), 0);
-  if (Math.abs(actual - total) > 0.001) throw new Error("飞侠份额额度合计与源站不一致");
-
-  const updated = /数据更新[：:]\s*(\S+)/.exec(pageText);
-  if (!updated || !updated[1]) throw new Error("飞侠源站更新提示缺失");
-  return { funds, sourceTotalYuan: total, sourceUpdateLabel: updated[1] };
-}
-
-/** Pair A/C shares into groups, mirroring group_funds in update_qdii.py. */
-function groupFeixiaFunds(funds: QdiiShare[]): QdiiGroupParsed[] {
-  const byCode = new Map(funds.map((f) => [f.code, f]));
-  const mapped = QDII_GROUPS.flatMap((g) => g.codes);
-  if (new Set(mapped).size !== mapped.length) throw new Error("QDII 配对表重复代码");
-  const used = new Set<string>();
-  const result: QdiiGroupParsed[] = [];
-  for (const g of QDII_GROUPS) {
-    const members = g.codes
-      .map((c) => byCode.get(c))
-      .filter((f): f is QdiiShare => f != null);
-    if (members.length === 0) continue;
-    if (
-      members.length > 1 &&
-      new Set(members.map((m) => m.share_class)).size !== members.length
-    ) {
-      throw new Error("QDII 份额类别重复");
-    }
-    result.push({ id: g.id, name: g.name, index: g.index, shares: members });
-    for (const m of members) used.add(m.code);
+  if (new Set(codes).size !== codes.length || snap.share_count !== funds.length) {
+    throw new Error("仓库 QDII 快照份额数量不一致");
   }
   for (const f of funds) {
-    if (!used.has(f.code)) {
-      result.push({
-        id: f.code,
-        name: f.name,
-        index: f.name.includes("标普") ? "spx" : "ndx",
-        shares: [f],
-      });
+    if (!/^\d{6}$/.test(f.code)) throw new Error("仓库 QDII 快照基金代码无效");
+    if (f.status === "limited") {
+      if (f.limit_yuan == null || !Number.isFinite(f.limit_yuan) || f.limit_yuan <= 0) {
+        throw new Error("仓库 QDII 快照有限额度无效");
+      }
+    } else if (f.status === "paused" || f.status === "unlimited") {
+      if (f.limit_yuan !== null) throw new Error("仓库 QDII 快照暂停或不限购不能具有有限额度");
+    } else {
+      throw new Error("仓库 QDII 快照状态无效");
     }
   }
-  if (result.reduce((n, g) => n + g.shares.length, 0) !== funds.length) {
-    throw new Error("QDII 合并后份额不守恒");
+  const recount: Record<string, number> = {};
+  for (const f of funds) recount[f.status] = (recount[f.status] ?? 0) + 1;
+  const countKeys = Object.keys(snap.counts);
+  if (
+    countKeys.length !== Object.keys(recount).length ||
+    countKeys.some((k) => snap.counts[k] !== recount[k])
+  ) {
+    throw new Error("仓库 QDII 快照状态统计不一致");
   }
-  return result;
+  if (!Number.isFinite(snap.source_total_yuan) || snap.source_total_yuan < 0) {
+    throw new Error("仓库 QDII 快照合计无效");
+  }
+  const total = funds.reduce((sum, f) => sum + (f.limit_yuan ?? 0), 0);
+  if (Math.abs(total - snap.source_total_yuan) > 0.001) {
+    throw new Error("仓库 QDII 快照合计不一致");
+  }
+  const members = snap.groups.flatMap((g) => g.shares);
+  const byCode = (a: { code: string }, b: { code: string }) =>
+    a.code < b.code ? -1 : a.code > b.code ? 1 : 0;
+  if (
+    snap.group_count !== snap.groups.length ||
+    JSON.stringify([...members].sort(byCode)) !== JSON.stringify([...funds].sort(byCode))
+  ) {
+    throw new Error("仓库 QDII 快照合并丢失或重复份额");
+  }
+
+  return {
+    fetched_at: snap.fetched_at,
+    source_update_label: snap.source_update_label ?? null,
+    share_count: snap.share_count,
+    group_count: snap.group_count,
+    counts: { limited: recount.limited ?? 0, paused: recount.paused ?? 0 },
+    groups: snap.groups,
+  };
 }
 
-async function fetchFeixiaQdii(): Promise<FeixiaParsed> {
-  const res = await fetch(FEIXIA_URL, {
-    headers: {
-      "User-Agent": "NDX-QDII-monitor/1.0 (+https://github.com/zhoupixue/ndx)",
-      Accept: "text/html",
-    },
-    cache: "no-store",
-    signal: AbortSignal.timeout(45_000),
-  });
-  if (!res.ok) throw new Error(`读取飞侠源站失败（HTTP ${res.status}）`);
-  if (!(res.headers.get("content-type") ?? "").includes("text/html")) {
-    throw new Error("飞侠源站响应异常（不是 HTML）");
-  }
-  return parseFeixiaHomepage(await res.text());
+async function fetchRepoQdii(): Promise<Qdii> {
+  return validateQdiiSnapshot(await fetchJson("data/qdii.json"));
 }
 
 async function readSnapshot(ctx: Ctx): Promise<DashboardResponse> {
@@ -523,7 +395,7 @@ export const Actions = {
 
   refreshDashboard: defineAction({
     description:
-      "Fetches the latest NDX report from the GitHub repo zhoupixue/ndx, the full SPX history from Cboe's official CSV (repo spx_close.json as fallback), and the QDII quotas directly from the FEIXIA homepage (feixia.org), validates them, and replaces the cached snapshot only on success; a failed QDII read keeps the previous quotas.",
+      "Fetches the latest NDX report and the QDII quota snapshot (data/qdii.json) from the GitHub repo zhoupixue/ndx, plus the full SPX history from Cboe's official CSV (repo spx_close.json as fallback), validates them, and replaces the cached snapshot only on success; a failed QDII read keeps the previous quotas.",
     request: z.object({}),
     response: z.object({
       ok: z.boolean(),
@@ -554,59 +426,23 @@ export const Actions = {
         }
       }
 
-      // QDII 直读飞侠：抓取或校验失败时保留上一版额度，不用坏数据覆盖。
+      // QDII 读仓库快照 data/qdii.json：抓取或校验失败时保留上一版
+      // 额度，不用坏数据覆盖。
       const prev = await readSnapshot(ctx);
       let qdii: Payload["qdii"] = prev.payload?.qdii ?? null;
-      let qdiiMissingCounts: Record<string, number> =
-        prev.payload?.qdiiMissingCounts ?? {};
       try {
-        const parsed = await fetchFeixiaQdii();
-        // A share missing from the page must be absent on
-        // QDII_MISSING_CONFIRMATIONS consecutive successful parses
-        // before it is dropped (same rule as update_qdii.py).
-        const prevCodes = new Set(
-          (prev.payload?.qdii?.groups ?? []).flatMap((g) => g.shares.map((s) => s.code)),
-        );
-        const newCodes = new Set(parsed.funds.map((f) => f.code));
-        const nextCounts: Record<string, number> = {};
-        let unconfirmed = false;
-        for (const code of prevCodes) {
-          if (newCodes.has(code)) continue;
-          const count = Math.min(
-            (qdiiMissingCounts[code] ?? 0) + 1,
-            QDII_MISSING_CONFIRMATIONS,
-          );
-          nextCounts[code] = count;
-          if (count < QDII_MISSING_CONFIRMATIONS) unconfirmed = true;
-        }
-        qdiiMissingCounts = nextCounts;
-        if (!unconfirmed) {
-          const groups = groupFeixiaFunds(parsed.funds);
-          const candidate = {
-            fetched_at: new Date().toISOString(),
-            source_update_label: parsed.sourceUpdateLabel,
-            share_count: parsed.funds.length,
-            group_count: groups.length,
-            counts: {
-              limited: parsed.funds.filter((f) => f.status === "limited").length,
-              paused: parsed.funds.filter((f) => f.status === "paused").length,
-            },
-            groups,
-          };
-          const checked = qdiiSchema.safeParse(candidate);
-          if (!checked.success) throw new Error("飞侠 QDII 解析结果未通过校验");
-          qdii = checked.data;
-        }
+        const candidate = await fetchRepoQdii();
+        const checked = qdiiSchema.safeParse(candidate);
+        if (!checked.success) throw new Error("仓库 QDII 快照未通过校验");
+        qdii = checked.data;
       } catch {
-        // Keep the previous QDII block and the previous counters.
-        qdiiMissingCounts = prev.payload?.qdiiMissingCounts ?? {};
+        // Keep the previous QDII block.
       }
 
       const payload: Payload = {
         report,
         spx,
         qdii,
-        qdiiMissingCounts,
         attributions: ATTRIBUTIONS,
       };
       const db = ctx.db<typeof schema>();

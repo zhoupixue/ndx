@@ -138,3 +138,8 @@ Imagery not needed: the dashboard is charts and data tables rendered from repo s
 
 ## Edit 2026-12-05 — 更正：署名合并为一行
 - 用户更正上一条：署名只一行。页脚最后仅一行文字：「数据署名：」开头，原两行署名内容合并在同一行（去掉各行末尾句号、以分号衔接、末尾补句号），不换行、不分段；「数据仓库」行仍删除。Client-only (App.tsx) 页脚块，其他任何地方未动。
+
+## Edit 2026-12-16 — QDII 改读仓库快照 data/qdii.json（取代直读飞侠）
+- 飞侠 2026-12-16 起额度改验证后异步下发，直读拿不到数据；仓库 scripts/update_qdii.py 已换替代源（qdii.qinguanghui.com 公开 JSON，只取原 43 个代码、总额口径不变）并由每小时工作流写 data/qdii.json。看板前端随之改读该快照（fetchJson("data/qdii.json")，与 spx_close.json 同一模式），飞侠 HTML 解析与内嵌配对表、qdiiMissingCounts 计数全部删除——配对与缺失确认都在 update_qdii.py 里完成。
+- 校验镜像 update_qdii.py 的 validate_snapshot：schema_version=1、source 为 FEIXIA（换源前旧快照）或 QINGUANGHUI（带 source_date）、份额代码唯一且数量与 share_count 一致、状态/额度一致性、counts 复算、限额合计与 source_total_yuan 差 ≤0.001、groups 成员与 funds 全等。任一失败保留上一版 QDII 块、不阻塞 NDX 刷新（不变）。
+- 存储的 QDII 块形状不变 {fetched_at, source_update_label, share_count, group_count, counts {limited, paused}, groups[]}；fetched_at 与 source_update_label 改为快照自带值（采集时刻 / 数据源日期），不再是直读时刻 / 页面相对标签。五指标与 SPX 路径不变。
