@@ -1,5 +1,5 @@
 {
-  "success": false,
-  "attempted_at": "2026-12-16T07:08:02.751246+00:00",
-  "message": "本次获取或校验失败，保留上次数据"
+  "success": true,
+  "attempted_at": "2026-12-16T18:17:45.987131+00:00",
+  "source_date": "2026-12-16"
 }
