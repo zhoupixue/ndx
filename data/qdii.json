@@ -2,19 +2,19 @@
   "schema_version": 1,
   "source": "QINGUANGHUI",
   "source_url": "https://qdii.qinguanghui.com/data/latest.json",
-  "fetched_at": "2026-12-18T02:39:15.715656+00:00",
-  "source_update_label": "2026-12-17",
-  "source_updated_at": "2026-12-17T15:36:04+08:00",
-  "source_date": "2026-12-17",
-  "source_total_yuan": 150.0,
-  "source_total_yuan_reported": 265.0,
+  "fetched_at": "2026-12-18T09:59:13.346203+00:00",
+  "source_update_label": "2026-12-18",
+  "source_updated_at": "2026-12-18T14:58:33+08:00",
+  "source_date": "2026-12-18",
+  "source_total_yuan": 110.0,
+  "source_total_yuan_reported": 225.0,
   "skipped_funds": [],
-  "source_sha256": "3b8c86aa9726fe39eeb797cecb15bffa98eb343d11b7dbe30e636802fd3bfb32",
+  "source_sha256": "9628c03c14164f69dd584a1fcb38884988cce131bb1109462cb92702a55f6895",
   "share_count": 43,
   "group_count": 22,
   "counts": {
-    "limited": 19,
-    "paused": 24
+    "limited": 15,
+    "paused": 28
   },
   "funds": [
     {
@@ -109,33 +109,33 @@
       "code": "017641",
       "name": "摩根标普500指数(QDII)人民币A",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019305",
       "name": "摩根标普500指数(QDII)人民币C",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019172",
       "name": "摩根纳斯达克100指数(QDII)人民币A",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019173",
       "name": "摩根纳斯达克100指数(QDII)人民币C",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "016452",
@@ -487,17 +487,17 @@
           "code": "017641",
           "name": "摩根标普500指数(QDII)人民币A",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "019305",
           "name": "摩根标普500指数(QDII)人民币C",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -510,17 +510,17 @@
           "code": "019172",
           "name": "摩根纳斯达克100指数(QDII)人民币A",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "019173",
           "name": "摩根纳斯达克100指数(QDII)人民币C",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -863,6 +863,42 @@
     }
   ],
   "changes": [
+    {
+      "code": "019173",
+      "name": "摩根纳斯达克100指数(QDII)人民币C",
+      "observed_at": "2026-12-18T09:59:13.346203+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "019172",
+      "name": "摩根纳斯达克100指数(QDII)人民币A",
+      "observed_at": "2026-12-18T09:59:13.346203+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "019305",
+      "name": "摩根标普500指数(QDII)人民币C",
+      "observed_at": "2026-12-18T09:59:13.346203+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "017641",
+      "name": "摩根标普500指数(QDII)人民币A",
+      "observed_at": "2026-12-18T09:59:13.346203+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
     {
       "code": "160213",
       "name": "国泰纳斯达克100指数QDII",
