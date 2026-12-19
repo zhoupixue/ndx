@@ -2,14 +2,14 @@
   "schema_version": 1,
   "source": "QINGUANGHUI",
   "source_url": "https://qdii.qinguanghui.com/data/latest.json",
-  "fetched_at": "2026-12-19T00:51:27.443487+00:00",
-  "source_update_label": "2026-12-18",
-  "source_updated_at": "2026-12-18T14:58:33+08:00",
-  "source_date": "2026-12-18",
+  "fetched_at": "2026-12-19T06:53:04.919773+00:00",
+  "source_update_label": "2026-12-19",
+  "source_updated_at": "2026-12-19T14:44:59+08:00",
+  "source_date": "2026-12-19",
   "source_total_yuan": 110.0,
   "source_total_yuan_reported": 225.0,
   "skipped_funds": [],
-  "source_sha256": "9628c03c14164f69dd584a1fcb38884988cce131bb1109462cb92702a55f6895",
+  "source_sha256": "ee568c66d5938a33115b84204b2c1414f900fb773628ce4aad850c188c9028d4",
   "share_count": 43,
   "group_count": 22,
   "counts": {
@@ -51,7 +51,7 @@
     },
     {
       "code": "270042",
-      "name": "广发纳斯达克100ETF联接人民币(QDII)A",
+      "name": "广发纳指100ETF联接人民币(QDII)A",
       "share_class": "A",
       "status": "limited",
       "limit_yuan": 5.0,
@@ -59,7 +59,7 @@
     },
     {
       "code": "006479",
-      "name": "广发纳斯达克100ETF联接人民币(QDII)C",
+      "name": "广发纳指100ETF联接人民币(QDII)C",
       "share_class": "C",
       "status": "limited",
       "limit_yuan": 5.0,
@@ -623,7 +623,7 @@
       "shares": [
         {
           "code": "270042",
-          "name": "广发纳斯达克100ETF联接人民币(QDII)A",
+          "name": "广发纳指100ETF联接人民币(QDII)A",
           "share_class": "A",
           "status": "limited",
           "limit_yuan": 5.0,
@@ -631,7 +631,7 @@
         },
         {
           "code": "006479",
-          "name": "广发纳斯达克100ETF联接人民币(QDII)C",
+          "name": "广发纳指100ETF联接人民币(QDII)C",
           "share_class": "C",
           "status": "limited",
           "limit_yuan": 5.0,
