@@ -48,6 +48,7 @@ jobs:
           fi
           if ! git diff --cached --quiet; then
             git commit -m 'Update QDII snapshot and catch up daily report when needed'
+          git pull --rebase origin main
             git push
           fi
       - uses: actions/setup-node@v4
