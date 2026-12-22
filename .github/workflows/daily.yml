@@ -64,6 +64,7 @@ jobs:
           git add -f reports/latest.html
           if ! git diff --cached --quiet; then
             git commit -m 'Update NDX after market close'
+          git pull --rebase origin main
             git push
           fi
       - uses: actions/setup-node@v4
