@@ -2,108 +2,107 @@
   "schema_version": 1,
   "source": "QINGUANGHUI",
   "source_url": "https://qdii.qinguanghui.com/data/latest.json",
-  "fetched_at": "2026-12-24T03:38:53.676440+00:00",
-  "source_update_label": "2026-12-23",
-  "source_updated_at": "2026-12-23T15:38:55+08:00",
-  "source_date": "2026-12-23",
-  "source_total_yuan": 110.0,
-  "source_total_yuan_reported": 225.0,
+  "fetched_at": "2026-12-24T11:52:47.695416+00:00",
+  "source_update_label": "2026-12-24",
+  "source_updated_at": "2026-12-24T15:43:28+08:00",
+  "source_date": "2026-12-24",
+  "source_total_yuan": 0,
+  "source_total_yuan_reported": 0,
   "skipped_funds": [],
-  "source_sha256": "218f9d13696dd625eb3da95e86a55951cbd031d7918c5c0e8e1fd1e83cdbb605",
+  "source_sha256": "6a0cc1eab7d36db7abd87e88c899b8ffb5b15d15ffce0def6cc5a47d83891f7e",
   "share_count": 43,
   "group_count": 22,
   "counts": {
-    "limited": 15,
-    "paused": 28
+    "paused": 43
   },
   "funds": [
     {
       "code": "019736",
       "name": "宝盈纳斯达克100指数发起(QDII)A人民币",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019737",
       "name": "宝盈纳斯达克100指数发起(QDII)C人民币",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "000834",
       "name": "大成纳斯达克100ETF联接(QDII)A",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 5.0,
-      "source_label": "5元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "008971",
       "name": "大成纳斯达克100ETF联接(QDII)C",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 5.0,
-      "source_label": "5元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "270042",
       "name": "广发纳指100ETF联接人民币(QDII)A",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 5.0,
-      "source_label": "5元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "006479",
       "name": "广发纳指100ETF联接人民币(QDII)C",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 5.0,
-      "source_label": "5元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "160213",
       "name": "国泰纳斯达克100指数",
       "share_class": "独立份额",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019524",
       "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)A",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 5.0,
-      "source_label": "5元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019525",
       "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)C",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 5.0,
-      "source_label": "5元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "012752",
       "name": "建信纳斯达克100指数(QDII)C人民币",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "539001",
       "name": "建信纳斯达克100指数(QDII)A人民币",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "017641",
@@ -141,33 +140,33 @@
       "code": "016452",
       "name": "南方纳斯达克100指数发起(QDII)A",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "016453",
       "name": "南方纳斯达克100指数发起(QDII)C",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019441",
       "name": "万家纳斯达克100指数发起式(QDII)A",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 5.0,
-      "source_label": "5元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019442",
       "name": "万家纳斯达克100指数发起式(QDII)C",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 5.0,
-      "source_label": "5元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "050025",
@@ -372,17 +371,17 @@
           "code": "019736",
           "name": "宝盈纳斯达克100指数发起(QDII)A人民币",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "019737",
           "name": "宝盈纳斯达克100指数发起(QDII)C人民币",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -395,17 +394,17 @@
           "code": "000834",
           "name": "大成纳斯达克100ETF联接(QDII)A",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 5.0,
-          "source_label": "5元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "008971",
           "name": "大成纳斯达克100ETF联接(QDII)C",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 5.0,
-          "source_label": "5元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -441,17 +440,17 @@
           "code": "019524",
           "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)A",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 5.0,
-          "source_label": "5元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "019525",
           "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)C",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 5.0,
-          "source_label": "5元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -464,17 +463,17 @@
           "code": "539001",
           "name": "建信纳斯达克100指数(QDII)A人民币",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "012752",
           "name": "建信纳斯达克100指数(QDII)C人民币",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -533,17 +532,17 @@
           "code": "016452",
           "name": "南方纳斯达克100指数发起(QDII)A",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "016453",
           "name": "南方纳斯达克100指数发起(QDII)C",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -556,17 +555,17 @@
           "code": "019441",
           "name": "万家纳斯达克100指数发起式(QDII)A",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 5.0,
-          "source_label": "5元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "019442",
           "name": "万家纳斯达克100指数发起式(QDII)C",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 5.0,
-          "source_label": "5元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -625,17 +624,17 @@
           "code": "270042",
           "name": "广发纳指100ETF联接人民币(QDII)A",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 5.0,
-          "source_label": "5元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "006479",
           "name": "广发纳指100ETF联接人民币(QDII)C",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 5.0,
-          "source_label": "5元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -671,9 +670,9 @@
           "code": "160213",
           "name": "国泰纳斯达克100指数",
           "share_class": "独立份额",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -863,6 +862,141 @@
     }
   ],
   "changes": [
+    {
+      "code": "019442",
+      "name": "万家纳斯达克100指数发起式(QDII)C",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 5.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "019441",
+      "name": "万家纳斯达克100指数发起式(QDII)A",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 5.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "016453",
+      "name": "南方纳斯达克100指数发起(QDII)C",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "016452",
+      "name": "南方纳斯达克100指数发起(QDII)A",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "539001",
+      "name": "建信纳斯达克100指数(QDII)A人民币",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "012752",
+      "name": "建信纳斯达克100指数(QDII)C人民币",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "019525",
+      "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)C",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 5.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "019524",
+      "name": "华泰柏瑞纳斯达克100ETF发起式联接(QDII)A",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 5.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "160213",
+      "name": "国泰纳斯达克100指数",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "006479",
+      "name": "广发纳指100ETF联接人民币(QDII)C",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 5.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "270042",
+      "name": "广发纳指100ETF联接人民币(QDII)A",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 5.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "008971",
+      "name": "大成纳斯达克100ETF联接(QDII)C",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 5.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "000834",
+      "name": "大成纳斯达克100ETF联接(QDII)A",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 5.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "019737",
+      "name": "宝盈纳斯达克100指数发起(QDII)C人民币",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "019736",
+      "name": "宝盈纳斯达克100指数发起(QDII)A人民币",
+      "observed_at": "2026-12-24T11:52:47.695416+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
     {
       "code": "019173",
       "name": "摩根纳斯达克100指数(QDII)人民币C",
