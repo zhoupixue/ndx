@@ -2,36 +2,36 @@
   "schema_version": 1,
   "source": "QINGUANGHUI",
   "source_url": "https://qdii.qinguanghui.com/data/latest.json",
-  "fetched_at": "2026-12-30T02:08:18.714437+00:00",
-  "source_update_label": "2026-12-29",
-  "source_updated_at": "2026-12-29T16:42:12+08:00",
-  "source_date": "2026-12-29",
-  "source_total_yuan": 110.0,
-  "source_total_yuan_reported": 225.0,
+  "fetched_at": "2026-12-30T09:47:41.569870+00:00",
+  "source_update_label": "2026-12-30",
+  "source_updated_at": "2026-12-30T16:17:22+08:00",
+  "source_date": "2026-12-30",
+  "source_total_yuan": 90.0,
+  "source_total_yuan_reported": 205.0,
   "skipped_funds": [],
-  "source_sha256": "ac330e872a192140a1bf005080e34539031050a890009d67e46e17339b5810ae",
+  "source_sha256": "411cfda18ca72f29e0fc2e821bf8f6aada52a6547a2f400017b83d51b2dd313f",
   "share_count": 43,
   "group_count": 22,
   "counts": {
-    "limited": 15,
-    "paused": 28
+    "paused": 30,
+    "limited": 13
   },
   "funds": [
     {
       "code": "019736",
       "name": "宝盈纳斯达克100指数发起(QDII)A人民币",
       "share_class": "A",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "019737",
       "name": "宝盈纳斯达克100指数发起(QDII)C人民币",
       "share_class": "C",
-      "status": "limited",
-      "limit_yuan": 10.0,
-      "source_label": "10元"
+      "status": "paused",
+      "limit_yuan": null,
+      "source_label": "暂停申购"
     },
     {
       "code": "000834",
@@ -372,17 +372,17 @@
           "code": "019736",
           "name": "宝盈纳斯达克100指数发起(QDII)A人民币",
           "share_class": "A",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         },
         {
           "code": "019737",
           "name": "宝盈纳斯达克100指数发起(QDII)C人民币",
           "share_class": "C",
-          "status": "limited",
-          "limit_yuan": 10.0,
-          "source_label": "10元"
+          "status": "paused",
+          "limit_yuan": null,
+          "source_label": "暂停申购"
         }
       ]
     },
@@ -863,6 +863,24 @@
     }
   ],
   "changes": [
+    {
+      "code": "019737",
+      "name": "宝盈纳斯达克100指数发起(QDII)C人民币",
+      "observed_at": "2026-12-30T09:47:41.569870+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
+    {
+      "code": "019736",
+      "name": "宝盈纳斯达克100指数发起(QDII)A人民币",
+      "observed_at": "2026-12-30T09:47:41.569870+00:00",
+      "previous_status": "limited",
+      "previous_limit_yuan": 10.0,
+      "status": "paused",
+      "limit_yuan": null
+    },
     {
       "code": "019442",
       "name": "万家纳斯达克100指数发起式(QDII)C",
